@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.2](https://github.com/Endika/doinu/compare/v0.20.1...v0.20.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** bump glob override to 14 and cross-spawn to 7.1 ([e9f0003](https://github.com/Endika/doinu/commit/e9f0003eb6f70b7f179d8a83fb42c19b27d03a97))
+
 ## [0.20.1](https://github.com/Endika/doinu/compare/v0.20.0...v0.20.1) (2026-11-23)
 
 
