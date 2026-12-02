@@ -9,34 +9,15 @@
  * file simply keeps the oscillator for that note.
  */
 
-/** Peak level of the `Synth` oscillator at full velocity; samples are scaled to match it. */
-const OSCILLATOR_PEAK = 0.3
+import { SampleBank, voiceGain } from './sample-bank'
+
 const ATTACK_S = 0.005
 /** Samples ring, so let a released key fade a little longer than the oscillator. */
 const RELEASE_S = 0.25
 
-interface Sample {
-  buffer: AudioBuffer
-  /** Gain that brings this buffer's peak to OSCILLATOR_PEAK at velocity 1. */
-  scale: number
-}
-
 interface Voice {
   source: AudioBufferSourceNode
   gain: GainNode
-}
-
-/** Largest absolute sample value across all channels. Pure. */
-export function bufferPeak(buffer: AudioBuffer): number {
-  let peak = 0
-  for (let c = 0; c < buffer.numberOfChannels; c++) {
-    const data = buffer.getChannelData(c)
-    for (let i = 0; i < data.length; i++) {
-      const v = Math.abs(data[i])
-      if (v > peak) peak = v
-    }
-  }
-  return peak
 }
 
 const fetchBytes = (url: string): Promise<ArrayBuffer> =>
@@ -46,9 +27,7 @@ const fetchBytes = (url: string): Promise<ArrayBuffer> =>
   })
 
 export class Sampler {
-  private readonly samples = new Map<number, Sample>()
-  /** Notes whose file was requested, by midi; settles once it is loaded or has failed. */
-  private readonly requested = new Map<number, Promise<void>>()
+  private readonly bank: SampleBank
   private readonly voices = new Map<number, Voice>()
 
   /**
@@ -56,13 +35,15 @@ export class Sampler {
    * @param load injectable loader so tests never touch the network.
    */
   constructor(
-    private readonly urls: Record<number, string>,
-    private readonly load: (url: string) => Promise<ArrayBuffer> = fetchBytes,
-  ) {}
+    urls: Record<number, string>,
+    load: (url: string) => Promise<ArrayBuffer> = fetchBytes,
+  ) {
+    this.bank = new SampleBank(urls, load)
+  }
 
   /** True once this midi's sample is decoded and ready to play. */
   isReady(midi: number): boolean {
-    return this.samples.has(midi)
+    return this.bank.get(midi) !== undefined
   }
 
   /**
@@ -70,12 +51,7 @@ export class Sampler {
    * one is ready or has failed; it never rejects.
    */
   preload(ctx: AudioContext, midis: Iterable<number>): Promise<void> {
-    const pending: Promise<void>[] = []
-    for (const midi of new Set(midis)) {
-      const loading = this.request(ctx, midi)
-      if (loading) pending.push(loading)
-    }
-    return Promise.all(pending).then(() => undefined)
+    return this.bank.preload(midis, (bytes) => ctx.decodeAudioData(bytes))
   }
 
   /**
@@ -83,9 +59,9 @@ export class Sampler {
    * false so the caller plays its own fallback.
    */
   noteOn(ctx: AudioContext, midi: number, velocity: number): boolean {
-    const sample = this.samples.get(midi)
+    const sample = this.bank.get(midi)
     if (!sample) {
-      void this.request(ctx, midi)
+      void this.bank.request(midi, (bytes) => ctx.decodeAudioData(bytes))
       return false
     }
     this.noteOff(midi)
@@ -94,7 +70,7 @@ export class Sampler {
     source.buffer = sample.buffer
     const gain = ctx.createGain()
     const now = ctx.currentTime
-    const peak = Math.max(0, Math.min(1, velocity)) * sample.scale
+    const peak = voiceGain(velocity, sample.scale)
     gain.gain.setValueAtTime(0, now)
     gain.gain.linearRampToValueAtTime(peak, now + ATTACK_S)
 
@@ -122,24 +98,5 @@ export class Sampler {
     gain.gain.setValueAtTime(gain.gain.value, now)
     gain.gain.linearRampToValueAtTime(0, now + RELEASE_S)
     source.stop(now + RELEASE_S)
-  }
-
-  /** Start loading this midi's file once; returns the pending load, if there is a file. */
-  private request(ctx: AudioContext, midi: number): Promise<void> | undefined {
-    const url = this.urls[midi]
-    if (url === undefined) return undefined
-    const existing = this.requested.get(midi)
-    if (existing) return existing
-    const loading = this.load(url)
-      .then((bytes) => ctx.decodeAudioData(bytes))
-      .then((buffer) => {
-        const peak = bufferPeak(buffer)
-        if (peak > 0) this.samples.set(midi, { buffer, scale: OSCILLATOR_PEAK / peak })
-      })
-      .catch(() => {
-        // Missing or undecodable file: this note keeps using the oscillator.
-      })
-    this.requested.set(midi, loading)
-    return loading
   }
 }

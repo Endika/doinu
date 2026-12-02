@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Sampler, bufferPeak } from '../../src/audio/sampler'
+import { Sampler } from '../../src/audio/sampler'
 
 function fakeBuffer(channels: number[][]): AudioBuffer {
   return {
@@ -57,19 +57,6 @@ function fakeContext(buffer: AudioBuffer) {
 }
 
 const flush = () => new Promise((r) => setTimeout(r, 0))
-
-describe('bufferPeak', () => {
-  it('returns the largest absolute value across channels', () => {
-    expect(
-      bufferPeak(
-        fakeBuffer([
-          [0.1, -0.5],
-          [0.25, 0.4],
-        ]),
-      ),
-    ).toBeCloseTo(0.5)
-  })
-})
 
 describe('Sampler', () => {
   it('declines a note until its sample is decoded, then plays it', async () => {
@@ -133,30 +120,5 @@ describe('Sampler', () => {
     // A key outside the piece still loads on demand.
     expect(s.noteOn(f.ctx, 64, 1)).toBe(false)
     expect(loaded).toEqual(['c4.mp3', 'd4.mp3', 'e4.mp3'])
-  })
-
-  it('never loads a file twice when a preload overlaps an on-demand load', async () => {
-    const loaded: string[] = []
-    const f = fakeContext(fakeBuffer([[0.5]]))
-    const s = new Sampler({ 60: 'c4.mp3' }, (url) => {
-      loaded.push(url)
-      return Promise.resolve(new ArrayBuffer(8))
-    })
-    expect(s.noteOn(f.ctx, 60, 1)).toBe(false)
-    await Promise.all([s.preload(f.ctx, [60]), s.preload(f.ctx, [60])])
-    expect(loaded).toEqual(['c4.mp3'])
-    expect(s.isReady(60)).toBe(true)
-  })
-
-  it('resolves a preload even when a file is missing or fails', async () => {
-    const f = fakeContext(fakeBuffer([[0.5]]))
-    const s = new Sampler({ 60: 'c4.mp3', 61: 'bad.mp3' }, (url) =>
-      url === 'bad.mp3' ? Promise.reject(new Error('404')) : Promise.resolve(new ArrayBuffer(8)),
-    )
-    await expect(s.preload(f.ctx, [60, 61, 99])).resolves.toBeUndefined()
-    expect(s.isReady(60)).toBe(true)
-    // The failed and unmapped notes fall back to the oscillator.
-    expect(s.noteOn(f.ctx, 61, 1)).toBe(false)
-    expect(s.noteOn(f.ctx, 99, 1)).toBe(false)
   })
 })

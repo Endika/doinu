@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { VirtualInputAdapter } from '../../src/core/virtual-adapter'
-import { noteForKeyPoint } from '../../src/render/keyboard'
+import { noteForKeyPoint } from '../../src/render/keyboard-layout'
 
 // Same white-key count as the renderer layout for 36..96: five octaves + C7.
 const W = 1080
