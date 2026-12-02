@@ -66,3 +66,60 @@ describe('song library sanity', () => {
     expect(SONGS.length).toBeGreaterThanOrEqual(8)
   })
 })
+
+describe('SongMode chart details', () => {
+  const song: Song = {
+    id: 's',
+    title: 'S',
+    bpm: 120,
+    right: [
+      { midi: 60, dur: 1 },
+      { midi: 62, dur: 2, finger: 4 },
+    ],
+    left: [
+      { midi: 48, startBeat: 0, dur: 2 },
+      { midi: 50, startBeat: 2, dur: 1, finger: 1 },
+    ],
+  }
+
+  it('numbers right-hand ids first and continues for the left hand', () => {
+    const chart = new SongMode(song, HandSelection.Both).buildChart()
+    expect(chart.targets.map((t) => t.id).sort()).toEqual(['l2', 'l3', 'r0', 'r1'])
+  })
+
+  it('converts beats to milliseconds for the right hand', () => {
+    const chart = new SongMode(song, HandSelection.Right).buildChart()
+    expect(chart.targets.map((t) => [t.startMs, t.durMs])).toEqual([
+      [0, 500],
+      [500, 1000],
+    ])
+  })
+
+  it('converts beats to milliseconds for the left hand', () => {
+    const chart = new SongMode(song, HandSelection.Left).buildChart()
+    expect(chart.targets.map((t) => [t.id, t.startMs, t.durMs])).toEqual([
+      ['l0', 0, 1000],
+      ['l1', 1000, 500],
+    ])
+  })
+
+  it('prefers the authored finger and fingers the rest of the hand', () => {
+    expect(
+      new SongMode(song, HandSelection.Right).buildChart().targets.map((t) => t.finger),
+    ).toEqual([1, 4])
+    expect(
+      new SongMode(song, HandSelection.Left).buildChart().targets.map((t) => t.finger),
+    ).toEqual([5, 1])
+  })
+
+  it('passes at exactly 80 percent accuracy', () => {
+    expect(
+      new SongMode(song).evaluate({
+        accuracy: 0.8,
+        meanFindMs: 0,
+        meanTimingDevMs: 0,
+        tempoBpm: 0,
+      }),
+    ).toEqual({ passed: true, accuracy: 0.8 })
+  })
+})

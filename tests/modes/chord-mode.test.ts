@@ -59,3 +59,13 @@ describe('chord mode', () => {
     ).toBe(false)
   })
 })
+
+describe('chord mode verdict', () => {
+  it('passes at exactly the accuracy threshold', () => {
+    const m = new ChordMode({ id: 'z', title: 'Z', bpm: 60, chords: [[60]], passAccuracy: 0.6 })
+    expect(m.evaluate({ accuracy: 0.6, meanFindMs: 0, meanTimingDevMs: 0, tempoBpm: 60 })).toEqual({
+      passed: true,
+      accuracy: 0.6,
+    })
+  })
+})

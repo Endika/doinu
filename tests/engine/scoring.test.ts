@@ -18,3 +18,34 @@ describe('scoring', () => {
     expect(s.summary().meanFindMs).toBeCloseTo(950)
   })
 })
+
+describe('scoring edge cases', () => {
+  it('reports zeros for an empty run', () => {
+    expect(new Scorer().summary()).toEqual({
+      accuracy: 0,
+      meanTimingDevMs: 0,
+      meanFindMs: 0,
+      tempoBpm: 0,
+    })
+  })
+
+  it('passes the tempo through', () => {
+    expect(new Scorer().summary(90).tempoBpm).toBe(90)
+  })
+
+  it('averages timing only over hits that carry a deviation', () => {
+    const s = new Scorer()
+    s.record({ result: ScoreResult.Hit, timingDevMs: -20 })
+    s.record({ result: ScoreResult.Hit })
+    s.record({ result: ScoreResult.Wrong, timingDevMs: 500 })
+    expect(s.summary().meanTimingDevMs).toBe(20)
+  })
+
+  it('averages find time only over hits that carry one', () => {
+    const s = new Scorer()
+    s.record({ result: ScoreResult.Hit, findMs: 100 })
+    s.record({ result: ScoreResult.Hit })
+    s.record({ result: ScoreResult.Wrong, findMs: 900 })
+    expect(s.summary().meanFindMs).toBe(100)
+  })
+})

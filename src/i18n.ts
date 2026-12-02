@@ -307,9 +307,9 @@ export type MessageKey = keyof typeof MESSAGES.en
  */
 export function resolveLocale(navLang: string | undefined, stored: string | null): Locale {
   if (stored === Locale.En || stored === Locale.Es || stored === Locale.Zh) return stored
-  const lang = navLang?.toLowerCase() ?? ''
-  if (lang.startsWith('zh')) return Locale.Zh
-  if (lang.startsWith('es')) return Locale.Es
+  const lang = navLang?.toLowerCase()
+  if (lang?.startsWith('zh')) return Locale.Zh
+  if (lang?.startsWith('es')) return Locale.Es
   return Locale.En
 }
 

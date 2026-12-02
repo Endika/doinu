@@ -41,3 +41,50 @@ describe('CompositionRecorder', () => {
     expect(r.count).toBe(2) // one closed + one held
   })
 })
+
+describe('CompositionRecorder finish', () => {
+  const on = (note: number, time: number): InputEvent => ({
+    note,
+    type: InputEventType.On,
+    time,
+  })
+  const off = (note: number, time: number): InputEvent => ({
+    note,
+    type: InputEventType.Off,
+    time,
+  })
+
+  it('does not close a held note twice when finished again', () => {
+    const r = new CompositionRecorder()
+    r.feed(on(60, 0))
+    r.finish(100)
+    expect(r.finish(200)).toEqual([{ midi: 60, startMs: 0, durMs: 100 }])
+    expect(r.count).toBe(1)
+  })
+
+  it('sorts by start time even when notes end in another order', () => {
+    const r = new CompositionRecorder()
+    r.feed(on(60, 0))
+    r.feed(on(62, 100))
+    r.feed(off(62, 150))
+    r.feed(off(60, 200))
+    expect(r.finish(300).map((n) => n.midi)).toEqual([60, 62])
+  })
+
+  it('orders notes that start together by pitch', () => {
+    const r = new CompositionRecorder()
+    r.feed(on(64, 0))
+    r.feed(on(60, 0))
+    r.feed(off(64, 100))
+    r.feed(off(60, 100))
+    expect(r.finish(200).map((n) => n.midi)).toEqual([60, 64])
+  })
+
+  it('returns a copy that callers cannot use to alter the recording', () => {
+    const r = new CompositionRecorder()
+    r.feed(on(60, 0))
+    r.feed(off(60, 50))
+    r.finish(100).pop()
+    expect(r.finish(100)).toHaveLength(1)
+  })
+})

@@ -32,7 +32,7 @@ export class OnsetDetector {
       this.peak = level
       return true
     }
-    if (!this.armed) this.peak = Math.max(this.peak, level)
+    this.peak = Math.max(this.peak, level)
     return false
   }
 }

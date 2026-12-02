@@ -45,3 +45,18 @@ describe('scale mode', () => {
     expect(SCALES.find((s) => s.id === 'c-major-updown')?.descending).toBe(true)
   })
 })
+
+describe('scale mode details', () => {
+  it('passes at exactly the accuracy threshold', () => {
+    const m = new ScaleMode({ ...SCALES[0], passAccuracy: 0.9 })
+    expect(
+      m.evaluate({ accuracy: 0.9, meanFindMs: 0, meanTimingDevMs: 0, tempoBpm: 60 }).passed,
+    ).toBe(true)
+  })
+
+  it('numbers the targets n0, n1, ... with their finger', () => {
+    const chart = new ScaleMode(SCALES[0]).buildChart()
+    expect(chart.targets.map((t) => t.id)).toEqual(['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7'])
+    expect(chart.targets.map((t) => t.finger)).toEqual([1, 2, 3, 1, 2, 3, 4, 5])
+  })
+})

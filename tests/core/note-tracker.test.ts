@@ -71,3 +71,22 @@ describe('NoteTracker re-attack (repeated same note)', () => {
     expect(types(out)).toEqual([`${InputEventType.On}:60`])
   })
 })
+
+describe('NoteTracker silence and counting', () => {
+  it('does not emit an event for an onset during silence', () => {
+    const t = new NoteTracker(2)
+    expect(t.feed(null, 0, true)).toEqual([])
+  })
+
+  it('does not emit an event for continuing silence', () => {
+    expect(new NoteTracker(2).feed(null, 0)).toEqual([])
+  })
+
+  it('does not commit when readings alternate between two pitches', () => {
+    expect(run([60, 62, 60, 62, 60, 62])).toEqual([])
+  })
+
+  it('does not commit until the candidate holds after an interrupted run', () => {
+    expect(run([60, 60, 62, 60], 3)).toEqual([])
+  })
+})

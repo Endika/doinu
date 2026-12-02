@@ -84,3 +84,52 @@ describe('rms and analyzeFrame', () => {
     expect(s).toEqual({ rms: 0, hz: null, midi: null })
   })
 })
+
+describe('detectPitchHz range edges', () => {
+  it('keeps a frame whose loudness equals minRms', () => {
+    const buf = sine(440)
+    expect(detectPitchHz(buf, SR, { minRms: rms(buf) })).not.toBeNull()
+  })
+
+  it('keeps a pitch exactly at maxHz', () => {
+    const f = detectPitchHz(sine(440), SR) as number
+    expect(detectPitchHz(sine(440), SR, { maxHz: f })).toBe(f)
+  })
+
+  it('rejects a pitch just above maxHz', () => {
+    expect(detectPitchHz(sine(440), SR, { maxHz: 439 })).toBeNull()
+  })
+
+  it('reads a tone above maxHz as its subharmonic inside the range', () => {
+    expect(detectPitchHz(sine(1500), SR)).toBeCloseTo(750.08, 1)
+  })
+
+  it('clamps a tone just below minHz to the floor of the search range', () => {
+    expect(detectPitchHz(sine(64), SR)).toBeCloseTo(65.1403, 3)
+  })
+
+  it('refines a low pitch by parabolic interpolation', () => {
+    expect(detectPitchHz(sine(65.05), SR)).toBeCloseTo(65.05, 2)
+    expect(detectPitchHz(sine(65.1), SR)).toBeCloseTo(65.1, 2)
+  })
+
+  it('limits the search to half the frame length', () => {
+    expect(detectPitchHz(sine(70, 0.5, 1000), SR)).toBeNull()
+  })
+
+  it('finds a pitch in a short frame when its period fits', () => {
+    expect(detectPitchHz(sine(100, 0.5, 1000), SR)).toBeCloseTo(100, 0)
+  })
+
+  it('returns null when the frame is too short for any lag', () => {
+    expect(detectPitchHz(sine(440, 0.5, 60), SR)).toBeNull()
+  })
+
+  it('finds no pitch in a constant loud frame, whatever the maxHz', () => {
+    expect(detectPitchHz(new Float32Array(N).fill(0.5), SR, { maxHz: 1e6 })).toBeNull()
+  })
+
+  it('maps no pitch to a null midi in detectPitchMidi', () => {
+    expect(detectPitchMidi(new Float32Array(N), SR)).toBeNull()
+  })
+})

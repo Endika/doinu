@@ -50,3 +50,17 @@ describe('buildMasteryMap', () => {
     expect(map.map((e) => e.state)).toEqual(['mastered', 'inProgress', 'locked'])
   })
 })
+
+describe('isMastered boundaries', () => {
+  it('accepts sessions exactly at the accuracy bar', () => {
+    expect(isMastered([ses(0.9, 0, 1), ses(0.9, 0, 2), ses(0.9, 0, 3)], 0.9)).toBe(true)
+  })
+
+  it('accepts sessions exactly at the find-time threshold', () => {
+    expect(isMastered([ses(1, 2000, 1), ses(1, 2000, 2), ses(1, 2000, 3)], 0.9, 2000)).toBe(true)
+  })
+
+  it('rejects a session just over the find-time threshold', () => {
+    expect(isMastered([ses(1, 2000, 1), ses(1, 2000, 2), ses(1, 2001, 3)], 0.9, 2000)).toBe(false)
+  })
+})

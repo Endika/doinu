@@ -29,3 +29,26 @@ describe('beatTimes', () => {
     expect(beatTimes(1000, 4, 120)).toEqual([1000, 1500, 2000, 2500])
   })
 })
+
+describe('scoreRhythm details', () => {
+  it('counts a tap exactly at the window edge as a hit', () => {
+    expect(scoreRhythm([0], [150], 150).hits).toBe(1)
+  })
+
+  it('misses a tap just outside the window', () => {
+    expect(scoreRhythm([0], [151], 150).hits).toBe(0)
+  })
+
+  it('takes the nearest tap even when a farther one comes first', () => {
+    const r = scoreRhythm([100], [60, 95], 150)
+    expect(r.meanDevMs).toBe(5)
+  })
+
+  it('gives the earlier tap to a beat when two taps are equally near', () => {
+    expect(scoreRhythm([100, 160], [50, 150], 100).hits).toBe(2)
+  })
+
+  it('reports a zero mean deviation when nothing was hit', () => {
+    expect(scoreRhythm([0], [], 150)).toEqual({ hits: 0, total: 1, accuracy: 0, meanDevMs: 0 })
+  })
+})

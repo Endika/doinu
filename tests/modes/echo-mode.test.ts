@@ -25,3 +25,19 @@ describe('SequenceMatcher', () => {
     expect(ECHO_PHRASES.every((p) => p.notes.length > 0 && p.noteDurMs > 0)).toBe(true)
   })
 })
+
+describe('SequenceMatcher details', () => {
+  it('is not affected by later changes to the array it was built from', () => {
+    const notes = [60, 62]
+    const m = new SequenceMatcher(notes)
+    notes[0] = 99
+    expect(m.press(60)).toBe(PressResult.Correct)
+  })
+
+  it('has accuracy 1 when there is nothing to echo, even after a stray press', () => {
+    const m = new SequenceMatcher([])
+    expect(m.accuracy()).toBe(1)
+    m.press(60)
+    expect(m.accuracy()).toBe(1)
+  })
+})

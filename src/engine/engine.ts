@@ -88,6 +88,6 @@ export class Engine {
   }
 
   private computeFindMs(target: Target, e: InputEvent): number {
-    return Math.max(0, e.time - (target.startMs - this.windowMs))
+    return e.time - (target.startMs - this.windowMs)
   }
 }
