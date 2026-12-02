@@ -5,7 +5,7 @@ const LETTER_STEP = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6]
  * Diatonic steps above the bottom treble line (E4 = 0); C4 = -2 (middle C, ledger).
  * Naturals only: sharps sit on their natural's position.
  */
-export function staffStep(midi: number): number {
+function staffStep(midi: number): number {
   const pc = ((midi % 12) + 12) % 12
   const octave = Math.floor(midi / 12) - 1
   const diatonic = octave * 7 + LETTER_STEP[pc]

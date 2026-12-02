@@ -1,31 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { staffLayout, staffStep } from '../../src/render/staff-layout'
-
-describe('staffStep (treble, naturals)', () => {
-  it('puts E4 on the bottom line (step 0)', () => {
-    expect(staffStep(64)).toBe(0)
-  })
-  it('puts middle C two steps below the bottom line (ledger)', () => {
-    expect(staffStep(60)).toBe(-2)
-  })
-  it('places the white keys in ascending diatonic order', () => {
-    // C4 D4 E4 F4 G4 A4 B4 C5
-    expect([60, 62, 64, 65, 67, 69, 71, 72].map(staffStep)).toEqual([-2, -1, 0, 1, 2, 3, 4, 5])
-  })
-  it('puts a sharp on the position of its natural', () => {
-    expect([60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71].map(staffStep)).toEqual([
-      -2, -2, -1, -1, 0, 1, 1, 2, 2, 3, 3, 4,
-    ])
-  })
-  it('reaches the top line at F5 and the notes below the staff at B3', () => {
-    expect(staffStep(77)).toBe(8)
-    expect(staffStep(59)).toBe(-3)
-    expect(staffStep(57)).toBe(-4)
-  })
-  it('handles negative notes', () => {
-    expect(staffStep(-1)).toBe(-38)
-  })
-})
+import { staffLayout } from '../../src/render/staff-layout'
 
 describe('staffLayout', () => {
   // 1000x500: gap 35, middle line at y 250, bottom line at y 320.

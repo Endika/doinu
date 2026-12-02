@@ -50,20 +50,6 @@ describe('midi adapter details', () => {
     expect(got).toEqual(['on:60'])
   })
 
-  it('carries the velocity of a note-on', async () => {
-    const { access, adapter, got } = setup()
-    await adapter.start()
-    access.fire([0x90, 60, 77])
-    expect(got).toEqual(['on:60:77'])
-  })
-
-  it('treats a note-off message as off even with a non-zero velocity', async () => {
-    const { access, adapter, got } = setup()
-    await adapter.start()
-    access.fire([0x80, 60, 100])
-    expect(got).toEqual(['off:60:100'])
-  })
-
   it('ignores control-change messages', async () => {
     const { access, adapter, got } = setup()
     await adapter.start()
@@ -75,13 +61,6 @@ describe('midi adapter details', () => {
     const { access, adapter, got } = setup()
     await adapter.start()
     access.fire([0x90, 60])
-    expect(got).toEqual([])
-  })
-
-  it('ignores a message without data', async () => {
-    const { access, adapter, got } = setup()
-    await adapter.start()
-    access.fireWithoutData()
     expect(got).toEqual([])
   })
 

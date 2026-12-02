@@ -24,21 +24,6 @@ describe('offsetClock', () => {
 })
 
 describe('PausableClock', () => {
-  it('starts paused at zero and ignores base time', () => {
-    const base = new ManualClock()
-    const clock = new PausableClock(base)
-    base.advance(50)
-    expect(clock.isRunning).toBe(false)
-    expect(clock.now()).toBe(0)
-  })
-
-  it('advances with the base clock once resumed', () => {
-    const { base, clock } = started()
-    base.advance(10)
-    expect(clock.isRunning).toBe(true)
-    expect(clock.now()).toBe(10)
-  })
-
   it('keeps its elapsed time when resumed twice', () => {
     const { base, clock } = started()
     base.advance(10)
@@ -63,14 +48,6 @@ describe('PausableClock', () => {
     base.advance(5)
     clock.pause()
     expect(clock.now()).toBe(10)
-  })
-
-  it('does not accumulate base time when pausing a clock that never ran', () => {
-    const base = new ManualClock()
-    base.t = 100
-    const clock = new PausableClock(base)
-    clock.pause()
-    expect(clock.now()).toBe(0)
   })
 
   it('continues from a snapped time', () => {

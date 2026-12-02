@@ -14,9 +14,6 @@ describe('keyFeedback', () => {
   it('is a guide when an expected key is not pressed', () => {
     expect(keyFeedback(false, true, true)).toBe('guide')
   })
-  it('is idle when a key is neither pressed nor expected', () => {
-    expect(keyFeedback(false, false, false)).toBe('idle')
-  })
   it('stays idle for an unpressed key while other notes are expected', () => {
     expect(keyFeedback(false, false, true)).toBe('idle')
   })

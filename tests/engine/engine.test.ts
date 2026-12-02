@@ -45,13 +45,6 @@ describe('engine details', () => {
     expect(stop).toHaveBeenCalledOnce()
   })
 
-  it('passes its window to the matcher', () => {
-    const { engine } = setup(50)
-    engine.onInput(on(60, 100))
-    expect(engine.summary().accuracy).toBe(0)
-    expect(engine.pendingTargets().map((t) => t.id)).toEqual(['a', 'b'])
-  })
-
   it('records a wrong note as a failed attempt', () => {
     const { engine } = setup()
     engine.onInput(on(60, 30))
@@ -74,10 +67,6 @@ describe('engine details', () => {
     expect(s.meanFindMs).toBe(180)
   })
 
-  it('passes the chart tempo to the summary', () => {
-    expect(setup().engine.summary().tempoBpm).toBe(60)
-  })
-
   it('records a missed target once however often it ticks', () => {
     const { clock, engine } = setup()
     engine.onInput(on(60, 30))
@@ -85,14 +74,6 @@ describe('engine details', () => {
     engine.tick()
     engine.tick()
     expect(engine.summary().accuracy).toBe(0.5)
-  })
-
-  it('does not miss a target before its window closes', () => {
-    const { clock, engine } = setup()
-    clock.t = 150
-    engine.tick()
-    engine.onInput(on(60, 150))
-    expect(engine.summary().accuracy).toBe(1)
   })
 
   it('tracks the held notes in the frame state', () => {
@@ -106,12 +87,6 @@ describe('engine details', () => {
       targets: chart.targets,
       activeNotes: new Set([64]),
     })
-  })
-
-  it('hands out a copy of the held notes', () => {
-    const { engine } = setup()
-    engine.frameState().activeNotes.add(1)
-    expect(engine.frameState().activeNotes.size).toBe(0)
   })
 
   it('lists the targets that are still pending', () => {

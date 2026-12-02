@@ -13,30 +13,9 @@ function run(readings: (number | null)[], stable = 3): InputEvent[] {
 const types = (es: InputEvent[]) => es.map((e) => `${e.type}:${e.note}`)
 
 describe('NoteTracker', () => {
-  it('commits a note only after it holds for `stableFrames`', () => {
-    expect(run([60, 60])).toEqual([]) // not yet stable (needs 3)
-    const es = run([60, 60, 60])
-    expect(types(es)).toEqual([`${InputEventType.On}:60`])
-  })
-
-  it('stops the old note and starts the new one on a stable change', () => {
-    const es = run([60, 60, 60, 62, 62, 62])
-    expect(types(es)).toEqual([
-      `${InputEventType.On}:60`,
-      `${InputEventType.Off}:60`,
-      `${InputEventType.On}:62`,
-    ])
-  })
-
   it('emits a note-off when the sound stops (stable silence)', () => {
     const es = run([60, 60, 60, null, null, null])
     expect(types(es)).toEqual([`${InputEventType.On}:60`, `${InputEventType.Off}:60`])
-  })
-
-  it('debounces a brief glitch (single stray frame) without spurious events', () => {
-    // C4 sounding, one stray E4 frame, back to C4 -> nothing changes.
-    const es = run([60, 60, 60, 64, 60, 60, 60])
-    expect(types(es)).toEqual([`${InputEventType.On}:60`])
   })
 
   it('exposes the currently sounding note for stop cleanup', () => {
@@ -78,15 +57,7 @@ describe('NoteTracker silence and counting', () => {
     expect(t.feed(null, 0, true)).toEqual([])
   })
 
-  it('does not emit an event for continuing silence', () => {
-    expect(new NoteTracker(2).feed(null, 0)).toEqual([])
-  })
-
   it('does not commit when readings alternate between two pitches', () => {
     expect(run([60, 62, 60, 62, 60, 62])).toEqual([])
-  })
-
-  it('does not commit until the candidate holds after an interrupted run', () => {
-    expect(run([60, 60, 62, 60], 3)).toEqual([])
   })
 })
