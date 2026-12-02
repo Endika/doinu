@@ -2,12 +2,12 @@
 # Comma-separated logic files a PR must leave without surviving mutants: every changed
 # source file plus every source a changed test imports. Left out, because they paint or
 # touch the DOM / canvas / Web Audio / Web MIDI: the explicit list below, plus the
-# generated sample map.
+# generated sample map. Their pure logic lives in sibling modules that are mutated.
 set -euo pipefail
 base="$1"
 
 # DOM, Web Audio and microphone code, excluded by name rather than guessed from its contents.
-excluded='^src/main\.ts$|^src/ui/app\.ts$|^src/audio/(synth|piano-map\.generated)\.ts$|^src/core/mic-adapter\.ts$'
+excluded='^src/main\.ts$|^src/ui/app\.ts$|^src/render/(keyboard|renderer|staff)\.ts$|^src/audio/(sampler|synth|piano-map\.generated)\.ts$|^src/core/(mic-adapter|virtual-adapter)\.ts$|^src/progress/progress-view\.ts$'
 
 resolve() {
   local p="$1"

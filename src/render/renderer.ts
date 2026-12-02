@@ -2,85 +2,15 @@ import type { FrameState } from '../engine/engine'
 import type { Target } from '../engine/chart'
 import { noteFromMidi } from '../core/note'
 import { colorForPitchClass } from './colors'
-import { keyRect } from './keyboard'
-
-export interface GeometryConfig {
-  hitLineY: number
-  pxPerMs: number
-}
-
-/** Lowest/highest MIDI notes laid out across the canvas width. */
-export const MIDI_LOW = 36
-export const MIDI_HIGH = 96
-
-/**
- * Vertical pixel position of a falling note's leading edge.
- * At startMs === nowMs the note sits exactly on the hit line; future notes
- * (startMs > nowMs) are above it (smaller y), past notes below (larger y).
- */
-export function noteY(target: { startMs: number }, nowMs: number, cfg: GeometryConfig): number {
-  return cfg.hitLineY - (target.startMs - nowMs) * cfg.pxPerMs
-}
-
-/**
- * Lead-in time: how long a note takes to fall from the top of the stage to the
- * hit line. Tying the lead-in to the speed makes the first note enter exactly at
- * the top of the screen at song start, giving full reaction time.
- */
-export function leadInMs(hitLineY: number, pxPerMs: number): number {
-  return pxPerMs > 0 ? hitLineY / pxPerMs : 0
-}
-
-/**
- * The midi notes whose hit window is open at `nowMs` (i.e. the notes the learner
- * is expected to be playing right now). Drives the on-screen "press this" guide
- * and correct/wrong feedback.
- */
-export function expectedNotesAt(
-  targets: { midi: number; startMs: number }[],
-  nowMs: number,
-  windowMs: number,
-): Set<number> {
-  const out = new Set<number>()
-  for (const t of targets) {
-    if (Math.abs(nowMs - t.startMs) <= windowMs) out.add(t.midi)
-  }
-  return out
-}
-
-/** Horizontal position (0..1) of a midi across the configured piano range. */
-export function midiToFraction(midi: number, low = MIDI_LOW, high = MIDI_HIGH): number {
-  if (high <= low) return 0
-  const clamped = Math.min(Math.max(midi, low), high)
-  return (clamped - low) / (high - low)
-}
-
-/** Bar pixel height for a note duration. */
-export function barHeight(durMs: number, pxPerMs: number): number {
-  return Math.max(2, durMs * pxPerMs)
-}
-
-interface BarRect {
-  x: number
-  width: number
-}
-
-/**
- * Pure x/width layout for a falling-note bar: centred over the REAL piano key it
- * belongs to (shared `keyRect` layout), so notes line up with the keyboard below.
- */
-export function barRect(
-  midi: number,
-  canvasWidth: number,
-  low = MIDI_LOW,
-  high = MIDI_HIGH,
-): BarRect {
-  const k = keyRect(midi, canvasWidth, low, high)
-  if (!k) return { x: 0, width: 0 }
-  const width = Math.max(2, k.width * 0.7)
-  const x = k.x + (k.width - width) / 2
-  return { x, width }
-}
+import {
+  barCornerRadius,
+  barHeight,
+  barRect,
+  fingerPlacement,
+  isBarVisible,
+  noteY,
+  type GeometryConfig,
+} from './falling-notes'
 
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D | null
@@ -136,8 +66,7 @@ export class Renderer {
     const bottomY = noteY(t, nowMs, this.cfg)
     const topY = bottomY - height
 
-    // Skip targets entirely outside the visible viewport.
-    if (bottomY < 0 || topY > canvasHeight) return
+    if (!isBarVisible(topY, bottomY, canvasHeight)) return
 
     const { x, width } = barRect(t.midi, canvasWidth)
     const color = colorForPitchClass(noteFromMidi(t.midi).pitchClass)
@@ -148,7 +77,7 @@ export class Renderer {
     // outline so it stays clearly visible.
     ctx.globalAlpha = t.hand === 'R' ? 0.97 : 0.92
     ctx.fillStyle = color
-    this.roundedRect(ctx, x, topY, width, height, Math.min(6, width / 2))
+    this.roundedRect(ctx, x, topY, width, height, barCornerRadius(width, height))
     ctx.fill()
     if (t.hand === 'L') {
       ctx.globalAlpha = 1
@@ -158,20 +87,9 @@ export class Renderer {
     }
     ctx.restore()
 
-    if (t.finger !== undefined) {
-      // Ride just above the leading edge: that keeps the number next to the key
-      // it belongs to, and keeps it on screen as soon as the note enters — on a
-      // tall tablet display a long bar's centre is still far above the viewport.
-      const size = Math.min(width * 0.95, Math.max(12, height * 0.8), 28)
-      if (size >= 10 && bottomY > 0) {
-        const centreY = Math.min(bottomY - size * 0.75, canvasHeight - size * 0.75)
-        // Once the bar has almost left through the hit line, drop the number
-        // with it instead of leaving it floating over the keyboard edge.
-        if (centreY > size * 0.5 && centreY >= topY + size * 0.5) {
-          this.drawFinger(ctx, t.finger, x + width / 2, centreY, size)
-        }
-      }
-    }
+    if (t.finger === undefined) return
+    const placement = fingerPlacement({ width, height, topY, bottomY }, canvasHeight)
+    if (placement) this.drawFinger(ctx, t.finger, x + width / 2, placement.centreY, placement.size)
   }
 
   /**
@@ -219,13 +137,12 @@ export class Renderer {
     height: number,
     radius: number,
   ): void {
-    const r = Math.max(0, Math.min(radius, width / 2, height / 2))
     ctx.beginPath()
-    ctx.moveTo(x + r, y)
-    ctx.arcTo(x + width, y, x + width, y + height, r)
-    ctx.arcTo(x + width, y + height, x, y + height, r)
-    ctx.arcTo(x, y + height, x, y, r)
-    ctx.arcTo(x, y, x + width, y, r)
+    ctx.moveTo(x + radius, y)
+    ctx.arcTo(x + width, y, x + width, y + height, radius)
+    ctx.arcTo(x + width, y + height, x, y + height, radius)
+    ctx.arcTo(x, y + height, x, y, radius)
+    ctx.arcTo(x, y, x + width, y, radius)
     ctx.closePath()
   }
 }

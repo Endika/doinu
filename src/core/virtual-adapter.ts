@@ -1,5 +1,6 @@
 import { InputSource, type Capabilities, type InputAdapter } from './input-adapter'
-import { InputEventType, type InputEvent } from './events'
+import type { InputEvent } from './events'
+import { PointerNotes, toInputEvent, type NoteChange } from './pointer-to-note'
 
 /**
  * The tappable on-screen keyboard.
@@ -29,8 +30,7 @@ export class VirtualInputAdapter implements InputAdapter {
   private readonly canvasId: string
   private listeners: ((e: InputEvent) => void)[] = []
   private canvas: HTMLCanvasElement | null = null
-  /** Map pointerId -> the midi it currently holds (multi-touch => chords). */
-  private readonly held = new Map<number, number>()
+  private readonly pointers = new PointerNotes()
   private attached = false
   private readonly onDown: (e: PointerEvent) => void
   private readonly onMove: (e: PointerEvent) => void
@@ -74,15 +74,13 @@ export class VirtualInputAdapter implements InputAdapter {
       canvas.removeEventListener('pointercancel', this.onUp)
     }
     // Release anything still held so no note keeps sounding after stop().
-    for (const note of this.held.values()) this.emit(note, InputEventType.Off)
-    this.held.clear()
+    this.emit(this.pointers.releaseAll())
   }
 
   private pointerDown(e: PointerEvent): void {
     e.preventDefault()
     const note = this.noteAt(e)
     if (note === null) return
-    this.held.set(e.pointerId, note)
     if (this.canvas) {
       try {
         this.canvas.setPointerCapture(e.pointerId)
@@ -90,26 +88,16 @@ export class VirtualInputAdapter implements InputAdapter {
         /* capture is best-effort */
       }
     }
-    this.emit(note, InputEventType.On)
+    this.emit(this.pointers.press(e.pointerId, note))
   }
 
   private pointerMove(e: PointerEvent): void {
-    // Glissando: sliding between keys stops the old note and starts the new one.
-    const previous = this.held.get(e.pointerId)
-    if (previous === undefined) return
-    const note = this.noteAt(e)
-    if (note === null || note === previous) return
-    this.held.set(e.pointerId, note)
-    this.emit(previous, InputEventType.Off)
-    this.emit(note, InputEventType.On)
+    this.emit(this.pointers.slide(e.pointerId, () => this.noteAt(e)))
   }
 
   private pointerUp(e: PointerEvent): void {
     e.preventDefault()
-    const note = this.held.get(e.pointerId)
-    if (note === undefined) return
-    this.held.delete(e.pointerId)
-    this.emit(note, InputEventType.Off)
+    this.emit(this.pointers.release(e.pointerId))
   }
 
   private noteAt(e: PointerEvent): number | null {
@@ -121,13 +109,10 @@ export class VirtualInputAdapter implements InputAdapter {
     return this.hitTest(x, y, rect.width, rect.height)
   }
 
-  private emit(note: number, type: InputEvent['type']): void {
-    const event: InputEvent = {
-      note,
-      type,
-      time: performance.now(),
-      velocity: type === InputEventType.On ? 100 : 0,
+  private emit(changes: NoteChange[]): void {
+    for (const change of changes) {
+      const event = toInputEvent(change, performance.now())
+      for (const cb of this.listeners) cb(event)
     }
-    for (const cb of this.listeners) cb(event)
   }
 }

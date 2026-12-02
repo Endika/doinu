@@ -10,10 +10,16 @@ function started(baseAt = 100) {
 }
 
 describe('offsetClock', () => {
-  it('reports base time minus the origin', () => {
+  it('reports base time minus the origin (negative during lead-in)', () => {
     const base = new ManualClock()
-    base.t = 500
-    expect(offsetClock(base, 200).now()).toBe(300)
+    const lead = 3000
+    const origin = base.now() + lead
+    const song = offsetClock(base, origin)
+    expect(song.now()).toBe(-3000)
+    base.advance(3000)
+    expect(song.now()).toBe(0)
+    base.advance(500)
+    expect(song.now()).toBe(500)
   })
 })
 
