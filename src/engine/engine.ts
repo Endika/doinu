@@ -56,6 +56,7 @@ export class Engine {
         findMs: this.computeFindMs(r.target!, e),
       })
     } else if (r.result === MatchOutcome.Wrong) {
+      // Stryker disable next-line ObjectLiteral: the summary only counts hits, so a wrong note and an empty record both lower accuracy alike
       this.scorer.record({ result: ScoreResult.Wrong })
     }
     // 'ignored' (note-off) → no scoring.
@@ -66,6 +67,7 @@ export class Engine {
     for (const t of this.matcher.missed()) {
       if (this.recordedMissed.has(t.id)) continue
       this.recordedMissed.add(t.id)
+      // Stryker disable next-line ObjectLiteral: the summary only counts hits, so a miss and an empty record both lower accuracy alike
       this.scorer.record({ result: ScoreResult.Missed })
     }
   }
