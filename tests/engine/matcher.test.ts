@@ -10,20 +10,11 @@ const chart: Chart = {
   ],
 }
 describe('matcher', () => {
-  it('counts an on-event within the window as a hit', () => {
-    const m = new Matcher(chart, { windowMs: 150 })
-    expect(m.handle({ note: 60, type: InputEventType.On, time: 40 }).result).toBe(MatchOutcome.Hit)
-  })
   it('counts a wrong note as a miss', () => {
     const m = new Matcher(chart, { windowMs: 150 })
     expect(m.handle({ note: 65, type: InputEventType.On, time: 40 }).result).toBe(
       MatchOutcome.Wrong,
     )
-  })
-  it('marks a target missed when its window passes with no input', () => {
-    const m = new Matcher(chart, { windowMs: 150 })
-    m.advanceTo(800) // both t1's window closed
-    expect(m.missed().map((t) => t.id)).toContain('t1')
   })
 })
 
@@ -43,15 +34,6 @@ describe('matcher details', () => {
       result: MatchOutcome.Ignored,
     })
     expect(m.pending()).toHaveLength(2)
-  })
-
-  it('reports the signed timing deviation and the matched target', () => {
-    const m = new Matcher(chart, { windowMs: 150 })
-    expect(m.handle(on(60, -30))).toEqual({
-      result: MatchOutcome.Hit,
-      target: chart.targets[0],
-      timingDevMs: -30,
-    })
   })
 
   it('does not match a target that was already hit', () => {

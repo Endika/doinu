@@ -10,7 +10,7 @@ export interface Sample {
 }
 
 /** Largest absolute sample value across all channels. */
-export function bufferPeak(buffer: AudioBuffer): number {
+function bufferPeak(buffer: AudioBuffer): number {
   let peak = 0
   for (let c = 0; c < buffer.numberOfChannels; c++) {
     for (const v of buffer.getChannelData(c)) peak = Math.max(peak, Math.abs(v))

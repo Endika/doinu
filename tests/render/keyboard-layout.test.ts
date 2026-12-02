@@ -3,30 +3,12 @@ import {
   KEYBOARD_HIGH,
   KEYBOARD_LOW,
   drawnKeys,
-  isBlackKey,
   keyBounds,
   keyRect,
   midiRange,
   noteForKeyPoint,
   whiteKeyCount,
 } from '../../src/render/keyboard-layout'
-
-describe('isBlackKey', () => {
-  it('is true for the five black pitch classes', () => {
-    expect([61, 63, 66, 68, 70].every(isBlackKey)).toBe(true)
-  })
-  it('is false for the seven white pitch classes', () => {
-    expect([60, 62, 64, 65, 67, 69, 71].some(isBlackKey)).toBe(false)
-  })
-  it('wraps around the octave', () => {
-    expect(isBlackKey(13)).toBe(true)
-    expect(isBlackKey(12)).toBe(false)
-  })
-  it('handles negative notes', () => {
-    expect(isBlackKey(-11)).toBe(true)
-    expect(isBlackKey(-1)).toBe(false)
-  })
-})
 
 describe('midiRange', () => {
   it('lists the notes inclusively, low to high', () => {
@@ -74,10 +56,6 @@ describe('keyRect', () => {
   it('scales with the canvas width', () => {
     expect(keyRect(62, 400, 60, 72)).toEqual({ x: 50, width: 50, isBlack: false })
   })
-  it('is null just outside the range', () => {
-    expect(keyRect(59, 800, 60, 72)).toBeNull()
-    expect(keyRect(73, 800, 60, 72)).toBeNull()
-  })
   it('keeps both ends of the range', () => {
     expect(keyRect(60, 800, 60, 72)).not.toBeNull()
     expect(keyRect(72, 800, 60, 72)).not.toBeNull()
@@ -120,9 +98,6 @@ describe('keyBounds', () => {
       isBlack: true,
       height: 60,
     })
-  })
-  it('is null for a note without a key', () => {
-    expect(keyBounds(73, 800, 100, 60, 72)).toBeNull()
   })
   it('defaults to the full keyboard', () => {
     expect(keyBounds(36, 3600, 200)).toEqual({

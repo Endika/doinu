@@ -2,7 +2,7 @@
 const BLACK_PITCH_CLASSES = new Set<number>([1, 3, 6, 8, 10])
 
 /** True if the given midi note is a black key. */
-export function isBlackKey(midi: number): boolean {
+function isBlackKey(midi: number): boolean {
   return BLACK_PITCH_CLASSES.has(((midi % 12) + 12) % 12)
 }
 

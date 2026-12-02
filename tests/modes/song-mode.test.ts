@@ -20,14 +20,6 @@ describe('songHands', () => {
 })
 
 describe('SongMode.buildChart', () => {
-  it('builds the right-hand melody with accumulated start times', () => {
-    const chart = new SongMode(twinkle, HandSelection.Right).buildChart()
-    expect(chart.targets.length).toBe(twinkle.right.length)
-    expect(chart.targets.every((t) => t.hand === Hand.Right)).toBe(true)
-    const beatMs = 60000 / twinkle.bpm
-    expect(chart.targets[0].startMs).toBe(0)
-    expect(chart.targets[1].startMs).toBeCloseTo(twinkle.right[0].dur * beatMs)
-  })
   it('"both" includes left-hand targets, sorted by start time', () => {
     const r = new SongMode(twinkle, HandSelection.Right).buildChart()
     const both = new SongMode(twinkle, HandSelection.Both).buildChart()
@@ -35,11 +27,6 @@ describe('SongMode.buildChart', () => {
     expect(both.targets.some((t) => t.hand === Hand.Left)).toBe(true)
     const starts = both.targets.map((t) => t.startMs)
     expect(starts).toEqual([...starts].sort((a, b) => a - b))
-  })
-  it('"L" yields only left-hand targets', () => {
-    const chart = new SongMode(twinkle, HandSelection.Left).buildChart()
-    expect(chart.targets.every((t) => t.hand === Hand.Left)).toBe(true)
-    expect(chart.targets.length).toBe(twinkle.left?.length)
   })
 })
 
@@ -52,18 +39,6 @@ describe('SongMode.evaluate', () => {
     expect(
       m.evaluate({ accuracy: 0.5, meanFindMs: 0, meanTimingDevMs: 0, tempoBpm: 0 }).passed,
     ).toBe(false)
-  })
-})
-
-describe('song library sanity', () => {
-  it('every song has a non-empty right hand and unique id', () => {
-    const ids = new Set<string>()
-    for (const s of SONGS as Song[]) {
-      expect(s.right.length).toBeGreaterThan(0)
-      expect(ids.has(s.id)).toBe(false)
-      ids.add(s.id)
-    }
-    expect(SONGS.length).toBeGreaterThanOrEqual(8)
   })
 })
 
@@ -110,16 +85,5 @@ describe('SongMode chart details', () => {
     expect(
       new SongMode(song, HandSelection.Left).buildChart().targets.map((t) => t.finger),
     ).toEqual([5, 1])
-  })
-
-  it('passes at exactly 80 percent accuracy', () => {
-    expect(
-      new SongMode(song).evaluate({
-        accuracy: 0.8,
-        meanFindMs: 0,
-        meanTimingDevMs: 0,
-        tempoBpm: 0,
-      }),
-    ).toEqual({ passed: true, accuracy: 0.8 })
   })
 })

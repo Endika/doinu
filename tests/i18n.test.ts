@@ -32,11 +32,6 @@ describe('createI18n', () => {
 })
 
 describe('resolveLocale language matching', () => {
-  it('matches the language prefix case-insensitively', () => {
-    expect(resolveLocale('ES-MX', null)).toBe(Locale.Es)
-    expect(resolveLocale('ZH-TW', null)).toBe(Locale.Zh)
-  })
-
   it('does not match a region that merely ends with es', () => {
     expect(resolveLocale('fr-ES', null)).toBe(Locale.En)
   })

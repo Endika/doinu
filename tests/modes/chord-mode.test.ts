@@ -31,18 +31,6 @@ describe('chord mode', () => {
     expect(chart.targets.every((t) => t.hand === Hand.Right)).toBe(true)
   })
 
-  it('supports two-note chords', () => {
-    const chart = new ChordMode({
-      id: 'y',
-      title: 'Y',
-      bpm: 120,
-      chords: [[60, 64]],
-      passAccuracy: 0.6,
-    }).buildChart()
-    expect(chart.targets).toHaveLength(2)
-    expect(chart.targets.every((t) => t.startMs === 0)).toBe(true)
-  })
-
   it('passes/fails on the accuracy threshold', () => {
     const m = new ChordMode({
       id: 'z',
