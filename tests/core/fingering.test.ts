@@ -162,6 +162,10 @@ describe('fingering: black keys', () => {
 })
 
 describe('fingering: window choice for leaps', () => {
+  it('keeps the C position when a higher window covers as many notes', () => {
+    expect(autoFingers([63, 65, 76])).toEqual([2, 4, undefined])
+  })
+
   it('can pick the window that starts on the highest note', () => {
     expect(autoFingers([C4, C5, C5])).toEqual([undefined, 1, 1])
   })

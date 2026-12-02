@@ -113,7 +113,7 @@ export function parseMidi(data: ArrayBuffer, fallbackTitle: string): ImportedSon
 
   const bpm = midi.header.tempos[0]?.bpm ?? 100
 
-  const rawTitle = (midi.name || fallbackTitle || 'Imported song').trim()
+  const rawTitle = (midi.name || fallbackTitle).trim()
   const title = rawTitle.slice(0, MAX_TITLE_LEN) || 'Imported song'
 
   return { title, chart: { bpm, targets }, hasLeft }

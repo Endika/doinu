@@ -153,7 +153,7 @@ function fingerPhrase(notes: number[], options: FingeringOptions): Fingering {
     const flatFourth = !isWhiteMidi(unique[3])
     return {
       degrees,
-      fingers: degrees.map((d) => (d === undefined ? undefined : scaleFinger(d, flatFourth))),
+      fingers: degrees.map((d) => d && scaleFinger(d, flatFourth)),
     }
   }
 
@@ -216,7 +216,7 @@ export function leftHandFingers(
 ): (number | undefined)[] {
   const fingering = fingerPhrase(notes, options)
   if (fingering.degrees) {
-    return fingering.degrees.map((d) => (d === undefined ? undefined : leftScaleFinger(d)))
+    return fingering.degrees.map((d) => d && leftScaleFinger(d))
   }
   return mirrorFingers(fingering.fingers)
 }
