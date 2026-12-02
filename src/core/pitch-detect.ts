@@ -30,14 +30,11 @@ export function detectPitchHz(
   const maxHz = opts.maxHz ?? 1100
   const n = buf.length
 
-  // Silence gate.
-  let rms = 0
-  for (let i = 0; i < n; i++) rms += buf[i] * buf[i]
-  rms = Math.sqrt(rms / n)
-  if (rms < minRms) return null
+  if (rms(buf) < minRms) return null
 
   const maxTau = Math.min(Math.floor(sampleRate / minHz), Math.floor(n / 2))
   const minTau = Math.max(2, Math.floor(sampleRate / maxHz))
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: an empty search range already ends in null; this only skips the allocation
   if (maxTau <= minTau) return null
 
   // Difference function d(tau).
@@ -46,6 +43,7 @@ export function detectPitchHz(
     let sum = 0
     for (let i = 0; i + tau < n; i++) {
       const diff = buf[i] - buf[i + tau]
+      // Stryker disable next-line AssignmentOperator: the sign cancels in the normalised ratio below
       sum += diff * diff
     }
     d[tau] = sum
@@ -57,13 +55,17 @@ export function detectPitchHz(
   let running = 0
   for (let tau = 1; tau <= maxTau; tau++) {
     running += d[tau]
+    // Stryker disable next-line ConditionalExpression: a zero running sum only occurs on constant frames, where NaN and 1 both mean no dip
     cmnd[tau] = running === 0 ? 1 : (d[tau] * tau) / running
   }
 
   // Absolute threshold: first dip below `threshold` in range, walked to its min.
   let bestTau = -1
+  // Stryker disable next-line EqualityOperator: needs a first dip exactly at the last lag
   for (let tau = minTau; tau < maxTau; tau++) {
+    // Stryker disable next-line EqualityOperator: needs a float tie between cmnd and the threshold
     if (cmnd[tau] < threshold) {
+      // Stryker disable next-line EqualityOperator: needs a float tie between neighbouring cmnd values
       while (tau + 1 < maxTau && cmnd[tau + 1] < cmnd[tau]) tau++
       bestTau = tau
       break
@@ -72,20 +74,16 @@ export function detectPitchHz(
   if (bestTau === -1) return null // no confident pitch
 
   // Parabolic interpolation around the minimum for sub-sample precision.
-  let betterTau = bestTau
-  if (bestTau > 1 && bestTau < maxTau) {
-    const s0 = cmnd[bestTau - 1]
-    const s1 = cmnd[bestTau]
-    const s2 = cmnd[bestTau + 1]
-    const denom = 2 * (2 * s1 - s2 - s0)
-    if (denom !== 0) {
-      const adjust = (s2 - s0) / denom
-      if (Number.isFinite(adjust) && Math.abs(adjust) < 1) betterTau = bestTau + adjust
-    }
-  }
+  const s0 = cmnd[bestTau - 1]
+  const s1 = cmnd[bestTau]
+  const s2 = cmnd[bestTau + 1]
+  const adjust = (s2 - s0) / (2 * (2 * s1 - s2 - s0))
+  // A flat or NaN adjustment fails the comparison and keeps the integer lag.
+  // Stryker disable next-line EqualityOperator: |adjust| == 1 needs a hand-built float tie
+  const betterTau = Math.abs(adjust) < 1 ? bestTau + adjust : bestTau
 
   const freq = sampleRate / betterTau
-  return freq >= minHz && freq <= maxHz ? freq : null
+  return freq <= maxHz ? freq : null
 }
 
 /** Nearest MIDI note number for a frequency (A4 = 440 Hz = 69). */

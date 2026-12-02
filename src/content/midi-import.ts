@@ -34,10 +34,6 @@ function clampMidiByOctave(midi: number): number {
   let m = Math.round(midi)
   while (m < MIDI_LOW) m += 12
   while (m > MIDI_HIGH) m -= 12
-  // After transposing, an extreme/garbage value could still sit just outside;
-  // pin it defensively so a target never renders off-screen.
-  if (m < MIDI_LOW) m = MIDI_LOW
-  if (m > MIDI_HIGH) m = MIDI_HIGH
   return m
 }
 
@@ -82,8 +78,7 @@ export function parseMidi(data: ArrayBuffer, fallbackTitle: string): ImportedSon
   const handForNote: (track: number, midi: number) => Hand = (() => {
     if (noteTracks.length >= 2) {
       const avgs = noteTracks.map((notes) => notes.reduce((a, n) => a + n.midi, 0) / notes.length)
-      let rightTrack = 0
-      for (let i = 1; i < avgs.length; i++) if (avgs[i] > avgs[rightTrack]) rightTrack = i
+      const rightTrack = avgs.indexOf(Math.max(...avgs))
       return (track: number): Hand => (track === rightTrack ? Hand.Right : Hand.Left)
     }
     return (_track: number, m: number): Hand => (m >= 60 ? Hand.Right : Hand.Left)

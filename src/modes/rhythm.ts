@@ -17,9 +17,9 @@ export function scoreRhythm(beats: number[], taps: number[], windowMs: number): 
   for (const b of beats) {
     let bestIdx = -1
     let bestDev = Number.POSITIVE_INFINITY
-    for (let i = 0; i < taps.length; i++) {
+    for (const [i, tap] of taps.entries()) {
       if (used.has(i)) continue
-      const dev = Math.abs(taps[i] - b)
+      const dev = Math.abs(tap - b)
       if (dev <= windowMs && dev < bestDev) {
         bestDev = dev
         bestIdx = i

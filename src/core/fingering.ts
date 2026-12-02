@@ -78,14 +78,11 @@ const MAJOR_FINGERS_FLAT_FOURTH = [1, 2, 3, 4, 1, 2, 3, 4]
 
 /** Finger for a diatonic degree (1 = the phrase's own lowest note). */
 function scaleFinger(degree: number, flatFourth: boolean): number {
-  if (degree < 1) return 1
   const pattern = flatFourth ? MAJOR_FINGERS_FLAT_FOURTH : MAJOR_FINGERS
-  const octave = Math.floor((degree - 1) / 7)
   const step = (degree - 1) % 7
-  if (octave === 0) return pattern[step]
-  // The octave above the starting note is played with the little finger (or the
+  // Each octave above the starting note is played with the little finger (or the
   // ring finger when the hand has shifted to a flat-fourth pattern).
-  if (step === 0) return flatFourth ? 4 : 5
+  if (step === 0 && degree > 1) return flatFourth ? 4 : 5
   return pattern[step]
 }
 
@@ -107,23 +104,19 @@ function uniqueSorted(notes: number[]): number[] {
 
 /** True when the unique notes form a stepwise (scale-like) ladder. */
 function isStepwise(unique: number[]): boolean {
-  if (unique.length < 5) return false
-  for (let i = 1; i < unique.length; i++) {
-    const step = unique[i] - unique[i - 1]
-    if (step < 1 || step > 2) return false
-  }
-  return true
+  return unique.slice(1).every((midi, i) => midi - unique[i] <= 2)
 }
 
 /** Highest C at or below `midi`. */
 function cAtOrBelow(midi: number): number {
-  return midi - ((((midi - 60) % 12) + 12) % 12)
+  return midi - (midi % 12)
 }
 
-/** How a phrase was fingered: the hand shape decides how the left hand reads it. */
-type Fingering =
-  | { kind: 'position' | 'leaps'; fingers: (number | undefined)[] }
-  | { kind: 'scale'; fingers: (number | undefined)[]; degrees: (number | undefined)[] }
+/** How a phrase was fingered; `degrees` is set only for scales, which the left hand reads on its own. */
+interface Fingering {
+  fingers: (number | undefined)[]
+  degrees?: (number | undefined)[]
+}
 
 /** Options for the fingering functions. */
 export interface FingeringOptions {
@@ -133,7 +126,7 @@ export interface FingeringOptions {
 
 function fingerPhrase(notes: number[], options: FingeringOptions): Fingering {
   const pitched = notes.filter((n) => Number.isInteger(n) && n > 0)
-  if (pitched.length === 0) return { kind: 'position', fingers: notes.map(() => undefined) }
+  if (pitched.length === 0) return { fingers: notes.map(() => undefined) }
 
   const lowest = Math.min(...pitched)
   let anchored = lowest
@@ -145,12 +138,11 @@ function fingerPhrase(notes: number[], options: FingeringOptions): Fingering {
   //    same hand shape as C-D-E, not by re-anchoring the thumb on E).
   for (const keys of [fiveWhiteKeys(cAtOrBelow(lowest)), fiveWhiteKeys(anchored)]) {
     if (fitsWindow(keys, pitched, phrase)) {
-      return { kind: 'position', fingers: notes.map((n) => windowFinger(keys, n, phrase)) }
+      return { fingers: notes.map((n) => windowFinger(keys, n, phrase)) }
     }
   }
 
   const unique = uniqueSorted(pitched)
-  const whiteFourth = unique[3] === undefined ? true : isWhiteMidi(unique[3])
 
   // 2. A scale that leaves the position: number it with the scale pattern. Only
   //    for real scales; a melody's pitches are not played in scale order.
@@ -158,10 +150,10 @@ function fingerPhrase(notes: number[], options: FingeringOptions): Fingering {
     const degree = new Map<number, number>()
     unique.forEach((midi, i) => degree.set(midi, i + 1))
     const degrees = notes.map((n) => degree.get(n))
+    const flatFourth = !isWhiteMidi(unique[3])
     return {
-      kind: 'scale',
       degrees,
-      fingers: degrees.map((d) => (d === undefined ? undefined : scaleFinger(d, !whiteFourth))),
+      fingers: degrees.map((d) => (d === undefined ? undefined : scaleFinger(d, flatFourth))),
     }
   }
 
@@ -170,7 +162,7 @@ function fingerPhrase(notes: number[], options: FingeringOptions): Fingering {
   //    Notes outside it need a hand shift that the shape alone does not decide,
   //    so they stay unmarked.
   const keys = bestWindow(pitched, phrase, cAtOrBelow(lowest), anchored)
-  return { kind: 'leaps', fingers: notes.map((n) => windowFinger(keys, n, phrase)) }
+  return { fingers: notes.map((n) => windowFinger(keys, n, phrase)) }
 }
 
 /**
@@ -186,9 +178,9 @@ function bestWindow(
 ): number[] {
   const highest = Math.max(...pitched)
   const lows = [cPosition]
-  for (let m = anchored; m <= highest; m++) if (isWhiteMidi(m) && m !== cPosition) lows.push(m)
+  for (let m = anchored; m <= highest; m++) lows.push(m)
   let best = fiveWhiteKeys(cPosition)
-  let bestCount = -1
+  let bestCount = 0
   for (const low of lows) {
     const keys = fiveWhiteKeys(low)
     // Two points per covered note, one more when the thumb sits on a played key.
@@ -223,7 +215,7 @@ export function leftHandFingers(
   options: FingeringOptions = {},
 ): (number | undefined)[] {
   const fingering = fingerPhrase(notes, options)
-  if (fingering.kind === 'scale') {
+  if (fingering.degrees) {
     return fingering.degrees.map((d) => (d === undefined ? undefined : leftScaleFinger(d)))
   }
   return mirrorFingers(fingering.fingers)

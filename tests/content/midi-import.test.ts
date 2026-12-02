@@ -109,3 +109,226 @@ describe('parseMidi', () => {
     ).toBe(false)
   })
 })
+
+type NoteSpec = [midi: number, time: number, duration: number]
+
+function buildMidi(tracks: NoteSpec[][], opts: { name?: string; bpm?: number } = {}): ArrayBuffer {
+  const midi = new Midi()
+  if (opts.name !== undefined) midi.name = opts.name
+  if (opts.bpm !== undefined) midi.header.setTempo(opts.bpm)
+  for (const notes of tracks) {
+    const t = midi.addTrack()
+    for (const [m, time, duration] of notes) t.addNote({ midi: m, time, duration })
+  }
+  return midi.toArray().buffer as ArrayBuffer
+}
+
+const handsByMidi = (s: ReturnType<typeof parseMidi>) =>
+  s.chart.targets.map((t) => [t.midi, t.hand])
+
+describe('parseMidi octave clamping', () => {
+  it.each([
+    [36, 36],
+    [96, 96],
+    [35, 47],
+    [97, 85],
+    [13, 37],
+    [119, 95],
+  ])('maps midi %i to %i', (input, expected) => {
+    const s = parseMidi(buildMidi([[[input, 0, 1]]]), 'x')
+    expect(s.chart.targets[0].midi).toBe(expected)
+  })
+})
+
+describe('parseMidi input limits', () => {
+  it('reports oversize input as too large', () => {
+    expect(() => parseMidi(new ArrayBuffer(MAX_MIDI_BYTES + 1), 'x')).toThrow('File too large')
+  })
+
+  it('accepts input of exactly the size limit as a size-wise valid buffer', () => {
+    expect(() => parseMidi(new ArrayBuffer(MAX_MIDI_BYTES), 'x')).toThrow('Not a valid MIDI file')
+  })
+
+  it('rejects a file with no tracks', () => {
+    expect(() => parseMidi(buildMidi([]), 'x')).toThrow('No notes in this MIDI file')
+  })
+
+  it('rejects a file whose only track is empty', () => {
+    expect(() => parseMidi(buildMidi([[]]), 'x')).toThrow('No notes in this MIDI file')
+  })
+
+  it('caps the imported targets at 2000', () => {
+    const notes: NoteSpec[] = Array.from({ length: 2001 }, (_, i) => [60, i * 0.01, 0.01])
+    expect(parseMidi(buildMidi([notes]), 'x').chart.targets).toHaveLength(2000)
+  })
+})
+
+describe('parseMidi hand split', () => {
+  it('ignores empty tracks when deciding the split mode', () => {
+    const s = parseMidi(buildMidi([[], [[72, 0, 1]]]), 'x')
+    expect(handsByMidi(s)).toEqual([[72, Hand.Right]])
+  })
+
+  it('assigns the hand by track when there are two note tracks, regardless of pitch', () => {
+    const s = parseMidi(
+      buildMidi([
+        [[80, 0, 1]],
+        [
+          [65, 1, 1],
+          [66, 2, 1],
+        ],
+      ]),
+      'x',
+    )
+    expect(handsByMidi(s)).toEqual([
+      [80, Hand.Right],
+      [65, Hand.Left],
+      [66, Hand.Left],
+    ])
+  })
+
+  it('picks the track with the highest average pitch as right hand even when it comes later', () => {
+    const s = parseMidi(
+      buildMidi([
+        [
+          [50, 0, 1],
+          [50, 1, 1],
+          [50, 2, 1],
+        ],
+        [[72, 3, 1]],
+      ]),
+      'x',
+    )
+    expect(handsByMidi(s)).toEqual([
+      [50, Hand.Left],
+      [50, Hand.Left],
+      [50, Hand.Left],
+      [72, Hand.Right],
+    ])
+  })
+
+  it('keeps the first track as right hand when averages tie', () => {
+    const s = parseMidi(buildMidi([[[60, 0, 1]], [[60, 1, 1]]]), 'x')
+    expect(handsByMidi(s)).toEqual([
+      [60, Hand.Right],
+      [60, Hand.Left],
+    ])
+  })
+
+  it('sends middle C of a single track to the right hand and the note below to the left', () => {
+    const s = parseMidi(
+      buildMidi([
+        [
+          [60, 0, 1],
+          [59, 1, 1],
+        ],
+      ]),
+      'x',
+    )
+    expect(handsByMidi(s)).toEqual([
+      [60, Hand.Right],
+      [59, Hand.Left],
+    ])
+  })
+
+  it('reports hasLeft false when every note is right hand', () => {
+    expect(parseMidi(buildMidi([[[72, 0, 1]]]), 'x').hasLeft).toBe(false)
+  })
+})
+
+describe('parseMidi targets', () => {
+  it('numbers ids in order and converts seconds to milliseconds', () => {
+    const s = parseMidi(
+      buildMidi([
+        [
+          [60, 0, 0.5],
+          [62, 0.5, 0.25],
+        ],
+      ]),
+      'x',
+    )
+    expect(s.chart.targets.map((t) => t.id)).toEqual(['m0', 'm1'])
+    expect(s.chart.targets[1].startMs).toBeCloseTo(500, 3)
+    expect(s.chart.targets[1].durMs).toBeCloseTo(250, 3)
+  })
+
+  it('floors very short durations at 60 ms', () => {
+    const s = parseMidi(buildMidi([[[60, 0, 0.01]]]), 'x')
+    expect(s.chart.targets[0].durMs).toBe(60)
+  })
+})
+
+describe('parseMidi tempo', () => {
+  it('reads the file tempo', () => {
+    expect(parseMidi(buildMidi([[[60, 0, 1]]], { bpm: 90 }), 'x').chart.bpm).toBeCloseTo(90, 2)
+  })
+
+  it('defaults to 100 bpm without a tempo', () => {
+    expect(parseMidi(buildMidi([[[60, 0, 1]]]), 'x').chart.bpm).toBe(100)
+  })
+})
+
+describe('parseMidi title', () => {
+  const song: NoteSpec[][] = [[[60, 0, 1]]]
+
+  it('prefers the name stored in the file', () => {
+    expect(parseMidi(buildMidi(song, { name: 'Embedded' }), 'fallback').title).toBe('Embedded')
+  })
+
+  it('falls back to the given title when the file has no name', () => {
+    expect(parseMidi(buildMidi(song), 'fallback').title).toBe('fallback')
+  })
+
+  it('falls back to a generic title when both are empty', () => {
+    expect(parseMidi(buildMidi(song), '').title).toBe('Imported song')
+  })
+
+  it('uses the generic title when the name is only whitespace', () => {
+    expect(parseMidi(buildMidi(song, { name: '   ' }), '').title).toBe('Imported song')
+  })
+
+  it('trims surrounding whitespace', () => {
+    expect(parseMidi(buildMidi(song), '  spaced  ').title).toBe('spaced')
+  })
+
+  it('cuts the title to 60 characters', () => {
+    expect(parseMidi(buildMidi(song), 'a'.repeat(70)).title).toBe('a'.repeat(60))
+  })
+})
+
+describe('filterChartByHand targets', () => {
+  const chart = {
+    bpm: 80,
+    targets: [
+      { id: 'a', midi: 72, startMs: 0, durMs: 100, hand: Hand.Right },
+      { id: 'b', midi: 48, startMs: 100, durMs: 100, hand: Hand.Left },
+    ],
+  }
+
+  it('returns exactly the right-hand targets with the same bpm', () => {
+    expect(filterChartByHand(chart, HandSelection.Right)).toEqual({
+      bpm: 80,
+      targets: [chart.targets[0]],
+    })
+  })
+
+  it('returns exactly the left-hand targets with the same bpm', () => {
+    expect(filterChartByHand(chart, HandSelection.Left)).toEqual({
+      bpm: 80,
+      targets: [chart.targets[1]],
+    })
+  })
+
+  it('returns the very same chart for both hands', () => {
+    expect(filterChartByHand(chart, HandSelection.Both)).toBe(chart)
+  })
+})
+
+describe('chartMode verdict', () => {
+  it('passes at exactly 60 percent accuracy and reports the accuracy', () => {
+    const mode = chartMode({ bpm: 80, targets: [] })
+    expect(
+      mode.evaluate({ accuracy: 0.6, meanTimingDevMs: 0, meanFindMs: 0, tempoBpm: 0 }),
+    ).toEqual({ passed: true, accuracy: 0.6 })
+  })
+})

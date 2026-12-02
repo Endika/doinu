@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { MetricsStore } from '../../src/progress/metrics-store'
 import { FakeStorage } from '../helpers/fake-storage'
 
@@ -106,5 +106,22 @@ describe('metrics store', () => {
     const s = store.record({ exerciseId: 'twinkle-1', timestamp: 1000, summary })
     expect(s.id).toBe('id-1')
     expect(reported).toBe(true)
+  })
+})
+
+describe('metrics store write failures', () => {
+  it('does not throw on a failed write without a failure callback', () => {
+    const store = new MetricsStore(new ThrowingWriteStorage())
+    expect(() => store.record({ exerciseId: 'a', timestamp: 1, summary })).not.toThrow()
+  })
+
+  it('does not report a failure for a successful write', () => {
+    const onFail = vi.fn()
+    new MetricsStore(new FakeStorage(), undefined, onFail).record({
+      exerciseId: 'a',
+      timestamp: 1,
+      summary,
+    })
+    expect(onFail).not.toHaveBeenCalled()
   })
 })

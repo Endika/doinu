@@ -123,3 +123,9 @@ describe('buildPathProgress', () => {
     ])
   })
 })
+
+describe('isPassed boundary', () => {
+  it('counts a session exactly at the accuracy bar', () => {
+    expect(isPassed([ses(0.8, 0, 1)], 0.8)).toBe(true)
+  })
+})

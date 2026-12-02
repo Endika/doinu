@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { CompositionStore, compositionChart } from '../../src/progress/composition-store'
 import type { RecordedNote } from '../../src/modes/composition-recorder'
 
@@ -116,6 +116,32 @@ describe('CompositionStore', () => {
     const c = store.save({ name: 'My tune', createdAt: 123, notes })
     expect(c.id).toBe('id1')
     expect(reported).toBe(true)
+  })
+})
+
+describe('CompositionStore write failures', () => {
+  it('does not throw on a failed save without a failure callback', () => {
+    const store = new CompositionStore(new ThrowingWriteStorage(), ids())
+    expect(() => store.save({ name: 'A', createdAt: 1, notes })).not.toThrow()
+  })
+
+  it('does not throw on a failed remove without a failure callback', () => {
+    const store = new CompositionStore(new ThrowingWriteStorage(), ids())
+    expect(() => store.remove('x')).not.toThrow()
+  })
+
+  it('reports a failed remove', () => {
+    const onFail = vi.fn()
+    new CompositionStore(new ThrowingWriteStorage(), ids(), onFail).remove('x')
+    expect(onFail).toHaveBeenCalledOnce()
+  })
+
+  it('does not report a failure for a successful save or remove', () => {
+    const onFail = vi.fn()
+    const store = new CompositionStore(new FakeStorage(), ids(), onFail)
+    const c = store.save({ name: 'A', createdAt: 1, notes })
+    store.remove(c.id)
+    expect(onFail).not.toHaveBeenCalled()
   })
 })
 

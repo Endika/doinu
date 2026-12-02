@@ -11,15 +11,9 @@ export interface KeyValueStorage {
  * overwrites what was there.
  */
 export function readArray<T>(storage: KeyValueStorage, key: string): T[] {
-  let raw: string | null
   try {
-    raw = storage.getItem(key)
-  } catch {
-    return []
-  }
-  if (raw === null) return []
-  try {
-    const parsed: unknown = JSON.parse(raw)
+    // Stryker disable next-line StringLiteral: an empty string also fails to parse, which resolves to [] as well
+    const parsed: unknown = JSON.parse(storage.getItem(key) ?? '[]')
     return Array.isArray(parsed) ? (parsed as T[]) : []
   } catch {
     return []

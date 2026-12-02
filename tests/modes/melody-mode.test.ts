@@ -30,3 +30,28 @@ describe('melody mode', () => {
     expect(verdict.passed).toBe(false)
   })
 })
+
+describe('melody mode details', () => {
+  const exercise = { id: 'm', title: 'M', bpm: 120, notes: [60, 62, 64], passAccuracy: 0.9 }
+
+  it('lays the notes one beat apart with sequential ids', () => {
+    const chart = new MelodyMode(exercise).buildChart()
+    expect(chart.bpm).toBe(120)
+    expect(chart.targets.map((t) => [t.id, t.midi, t.startMs, t.durMs])).toEqual([
+      ['n0', 60, 0, 500],
+      ['n1', 62, 500, 500],
+      ['n2', 64, 1000, 500],
+    ])
+  })
+
+  it('passes at exactly the accuracy threshold', () => {
+    expect(
+      new MelodyMode(exercise).evaluate({
+        accuracy: 0.9,
+        meanFindMs: 0,
+        meanTimingDevMs: 0,
+        tempoBpm: 120,
+      }),
+    ).toEqual({ passed: true, accuracy: 0.9 })
+  })
+})

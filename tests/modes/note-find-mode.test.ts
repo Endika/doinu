@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { NoteFindGame, NOTE_FIND_NOTES, PressResult } from '../../src/modes/note-find-mode'
 
 describe('NoteFindGame', () => {
@@ -23,5 +23,16 @@ describe('NoteFindGame', () => {
   })
   it('ships the white-key note bank', () => {
     expect(NOTE_FIND_NOTES).toEqual([60, 62, 64, 65, 67, 69, 71, 72])
+  })
+})
+
+describe('NoteFindGame picking', () => {
+  it('stops picking new targets once done', () => {
+    const pick = vi.fn(() => 60)
+    const g = new NoteFindGame(pick, 2)
+    g.press(60)
+    g.press(60)
+    expect(g.done).toBe(true)
+    expect(pick).toHaveBeenCalledTimes(2)
   })
 })

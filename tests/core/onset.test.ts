@@ -25,3 +25,31 @@ describe('OnsetDetector', () => {
     expect(onsets([0, 0, 0.4])).toBe(1)
   })
 })
+
+describe('OnsetDetector thresholds', () => {
+  it('does not re-fire on a rise while the note has not released', () => {
+    expect(onsets([0, 0.2, 0.35])).toBe(1)
+  })
+
+  it('does not re-arm when the level only reaches the release threshold', () => {
+    expect(onsets([0, 0.4, 0.2, 0.4])).toBe(1)
+  })
+
+  it('tracks the growing peak so the release threshold follows it', () => {
+    expect(onsets([0, 0.2, 0.4, 0.15, 0.5])).toBe(2)
+  })
+
+  it('fires at exactly the floor level', () => {
+    expect(onsets([0, 0.02])).toBe(1)
+  })
+
+  it('does not fire when the rise ratio is only matched, not exceeded', () => {
+    const d = new OnsetDetector(0.1, 2, 0.5)
+    d.feed(0.05)
+    expect(d.feed(0.1)).toBe(false)
+  })
+
+  it('does not fire on a small rise after a release', () => {
+    expect(onsets([0, 0.4, 0.1, 0.12])).toBe(1)
+  })
+})

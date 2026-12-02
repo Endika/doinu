@@ -138,3 +138,79 @@ describe('fingering: left hand', () => {
     expect(leftHandFingers([C3, 52, 55, 60])).toEqual([5, 3, 1, undefined])
   })
 })
+
+describe('fingering: black keys', () => {
+  it('takes the white key below when neither neighbour is in the phrase', () => {
+    expect(autoFingers([C4, Fs4])).toEqual([1, 4])
+  })
+
+  it('takes the first finger for a black key right above the thumb key', () => {
+    expect(autoFingers([60, 61, 62, 64, 65])).toEqual([1, 1, 2, 3, 4])
+  })
+
+  it('falls back to the key below when the key above lies outside the window', () => {
+    expect(autoFingers([C4, G4, 68])).toEqual([1, 5, 5])
+  })
+
+  it('falls back to the key above when the key below lies outside the window', () => {
+    expect(autoFingers([61, 62, 64, 67, 69])).toEqual([1, 1, 2, 4, 5])
+  })
+
+  it('anchors the position on the white key below a black lowest note', () => {
+    expect(autoFingers([Fs4, A4, 71])).toEqual([1, 3, 4])
+  })
+})
+
+describe('fingering: window choice for leaps', () => {
+  it('can pick the window that starts on the highest note', () => {
+    expect(autoFingers([C4, C5, C5])).toEqual([undefined, 1, 1])
+  })
+
+  it('prefers the window that covers more notes over one whose thumb is played', () => {
+    expect(autoFingers([F4, F4, 58])).toEqual([5, 5, 1])
+  })
+})
+
+describe('fingering: scales beyond one octave', () => {
+  const twoOctavesC = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84]
+  const twoOctavesF = [65, 67, 69, 70, 72, 74, 76, 77, 79, 81, 82, 84, 86, 88, 89]
+
+  it('restarts the pattern on the little finger at each octave', () => {
+    expect(autoFingers(twoOctavesC, { scale: true })).toEqual([
+      1, 2, 3, 1, 2, 3, 4, 5, 2, 3, 1, 2, 3, 4, 5,
+    ])
+  })
+
+  it('restarts a flat-fourth scale on the ring finger at each octave', () => {
+    expect(autoFingers(twoOctavesF, { scale: true })).toEqual([
+      1, 2, 3, 4, 1, 2, 3, 4, 2, 3, 4, 1, 2, 3, 4,
+    ])
+  })
+
+  it('cycles the left-hand pattern across octaves', () => {
+    expect(leftHandFingers(twoOctavesC, { scale: true })).toEqual([
+      5, 4, 3, 2, 1, 3, 2, 1, 4, 3, 2, 1, 3, 2, 1,
+    ])
+  })
+
+  it('numbers a five-note stepwise run that starts on a black key', () => {
+    expect(autoFingers([49, 51, 53, 55, 57], { scale: true })).toEqual([1, 2, 3, 1, 2])
+  })
+
+  it('does not use the scale pattern when the line has a gap wider than a tone', () => {
+    expect(autoFingers([60, 62, 64, 67, 69, 71], { scale: true })).toEqual([
+      1,
+      2,
+      3,
+      5,
+      undefined,
+      undefined,
+    ])
+  })
+
+  it('leaves unpitched entries of a scale unmarked', () => {
+    const notes = [C4, D4, E4, F4, G4, A4, 71, C5, 0]
+    expect(autoFingers(notes, { scale: true })).toEqual([1, 2, 3, 1, 2, 3, 4, 5, undefined])
+    expect(leftHandFingers(notes, { scale: true })).toEqual([5, 4, 3, 2, 1, 3, 2, 1, undefined])
+  })
+})
