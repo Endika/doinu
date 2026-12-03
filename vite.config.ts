@@ -44,6 +44,18 @@ export default defineConfig({
     }),
   ],
   test: {
+    coverage: {
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['**/*.d.ts'],
+      reporter: ['text'],
+      thresholds: {
+        autoUpdate: (value: number) => Math.floor(value),
+        lines: 43,
+        branches: 39,
+        functions: 55,
+        statements: 43,
+      },
+    },
     environment: 'node',
   },
 })
