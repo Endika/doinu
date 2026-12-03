@@ -6,8 +6,8 @@ export enum MasteryState {
   InProgress = 'inProgress',
   Mastered = 'mastered',
 }
-export const DEFAULT_FIND_THRESHOLD_MS = 2000
-export const MASTERY_WINDOW = 3 // consecutive recent sessions required
+const DEFAULT_FIND_THRESHOLD_MS = 2000
+const MASTERY_WINDOW = 3 // consecutive recent sessions required
 
 export interface MasteryEntry {
   exerciseId: string
