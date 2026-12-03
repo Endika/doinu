@@ -15,7 +15,6 @@ export const C3 = 48,
   B3 = 59
 // Middle octave (the home of most lessons). Sharps included where used.
 export const C4 = 60,
-  Cs4 = 61,
   D4 = 62,
   Ds4 = 63,
   E4 = 64,
@@ -27,12 +26,7 @@ export const G4 = 67,
   Bb4 = 70,
   B4 = 71
 // Upper octave.
-export const C5 = 72,
-  D5 = 74,
-  E5 = 76,
-  F5 = 77,
-  Fs5 = 78,
-  G5 = 79
+export const C5 = 72
 
 // Interval recipes (semitone offsets from the root).
 export const MAJOR_TRIAD = [0, 4, 7]
