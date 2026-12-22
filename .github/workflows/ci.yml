@@ -16,3 +16,13 @@ jobs:
       contents: read
       pull-requests: write
     uses: Endika/.github/.github/workflows/web-ci.yml@v1
+    with:
+      mutation-include: |
+        ^src/.*\.ts$
+      mutation-exclude: |
+        ^src/main\.ts$
+        ^src/ui/app\.ts$
+        ^src/render/(keyboard|renderer|staff)\.ts$
+        ^src/audio/(sampler|synth|piano-map\.generated)\.ts$
+        ^src/core/(mic-adapter|virtual-adapter)\.ts$
+        ^src/progress/progress-view\.ts$
