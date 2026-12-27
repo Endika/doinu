@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { scoreRhythm, beatTimes } from '../../src/modes/rhythm'
+import { describe, expect, it } from 'vitest'
+import { beatTimes, scoreRhythm } from '../../src/modes/rhythm'
 
 describe('scoreRhythm', () => {
   it('matches each beat to the nearest tap within the window', () => {

@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { resolveLocale, createI18n, Locale } from '../src/i18n'
+import { describe, expect, it } from 'vitest'
+import { createI18n, Locale, resolveLocale } from '../src/i18n'
+
 describe('resolveLocale', () => {
   it('prefers a valid stored override', () => {
     expect(resolveLocale('en-US', 'es')).toBe(Locale.Es)

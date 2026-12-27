@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { type InputEvent, InputEventType } from '../../src/core/events'
 import { NoteTracker } from '../../src/core/note-tracker'
-import { InputEventType, type InputEvent } from '../../src/core/events'
 
 // Feed a sequence of readings and collect every event emitted (time = frame idx).
 function run(readings: (number | null)[], stable = 3): InputEvent[] {

@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { VirtualInputAdapter } from '../../src/core/virtual-adapter'
 import { noteForKeyPoint } from '../../src/render/keyboard-layout'
 

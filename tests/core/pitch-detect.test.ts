@@ -1,10 +1,10 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
+  analyzeFrame,
   detectPitchHz,
   detectPitchMidi,
   freqToMidi,
   rms,
-  analyzeFrame,
 } from '../../src/core/pitch-detect'
 
 const SR = 44100

@@ -1,8 +1,8 @@
-import { Hand, type Chart, type Target } from '../engine/chart'
-import type { Summary } from '../engine/scoring'
-import type { Mode, Verdict } from './mode'
 import type { Song } from '../content/songs'
 import { autoFingers, leftHandFingers } from '../core/fingering'
+import { type Chart, Hand, type Target } from '../engine/chart'
+import type { Summary } from '../engine/scoring'
+import type { Mode, Verdict } from './mode'
 
 export enum HandSelection {
   Right = 'R',

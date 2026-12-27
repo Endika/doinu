@@ -7,26 +7,26 @@
 // playable. Note values come from the single source of truth in core/pitch — no
 // magic numbers here; chords and scales are built semantically.
 
-import type { MelodyNote, HandNote } from './songs'
 import {
-  C3,
-  D3,
-  E3,
-  F3,
-  G3,
-  C4,
-  D4,
-  E4,
-  F4,
-  G4,
   A4,
-  Fs4,
-  Gs4,
   Bb4,
+  C3,
+  C4,
   C5,
   chord,
+  D3,
+  D4,
+  E3,
+  E4,
+  F3,
+  F4,
+  Fs4,
+  G3,
+  G4,
+  Gs4,
   scale,
 } from '../core/pitch'
+import type { HandNote, MelodyNote } from './songs'
 
 export enum LessonKind {
   Melody = 'melody',

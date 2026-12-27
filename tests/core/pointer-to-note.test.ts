@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { PointerNotes, toInputEvent } from '../../src/core/pointer-to-note'
+import { describe, expect, it } from 'vitest'
 import { InputEventType } from '../../src/core/events'
+import { PointerNotes, toInputEvent } from '../../src/core/pointer-to-note'
 
 const on = (note: number) => ({ note, type: InputEventType.On })
 const off = (note: number) => ({ note, type: InputEventType.Off })

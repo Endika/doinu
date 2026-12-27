@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { Keyboard } from '../../src/render/keyboard'
 
 describe('Keyboard.notes — the keys a player can press', () => {

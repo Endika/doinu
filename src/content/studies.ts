@@ -4,8 +4,8 @@
 // this is how the library gets genuine volume without faking melodies. Each
 // study is a right-hand `Song`, so it plays through the same Songs screen.
 
+import { chord, MAJOR_SCALE, MAJOR_TRIAD, NATURAL_MINOR_SCALE, scale } from '../core/pitch'
 import type { Song } from './songs'
-import { scale, chord, MAJOR_SCALE, NATURAL_MINOR_SCALE, MAJOR_TRIAD } from '../core/pitch'
 
 interface Key {
   name: string

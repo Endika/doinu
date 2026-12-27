@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { MetricsStore } from '../../src/progress/metrics-store'
 import { FakeStorage } from '../helpers/fake-storage'
 

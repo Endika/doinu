@@ -1,6 +1,6 @@
 import { uuidv7 } from 'uuidv7'
 import type { Summary } from '../engine/scoring'
-import { readArray, writeArray, type KeyValueStorage } from './array-storage'
+import { type KeyValueStorage, readArray, writeArray } from './array-storage'
 
 export type { KeyValueStorage }
 

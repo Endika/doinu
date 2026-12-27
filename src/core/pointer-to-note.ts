@@ -1,4 +1,4 @@
-import { InputEventType, type InputEvent } from './events'
+import { type InputEvent, InputEventType } from './events'
 
 export interface NoteChange {
   note: number

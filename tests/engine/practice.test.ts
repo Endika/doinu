@@ -1,8 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { ManualClock, PausableClock } from '../../src/core/clock'
-import { Matcher } from '../../src/engine/matcher'
-import { Hand, type Chart } from '../../src/engine/chart'
 import { InputEventType } from '../../src/core/events'
+import { type Chart, Hand } from '../../src/engine/chart'
+import { Matcher } from '../../src/engine/matcher'
 
 describe('PausableClock — practice/wait mode', () => {
   it('advances while running and freezes while paused', () => {

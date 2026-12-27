@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { Sampler } from '../../src/audio/sampler'
 
 function fakeBuffer(channels: number[][]): AudioBuffer {

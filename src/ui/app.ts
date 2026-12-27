@@ -1,51 +1,51 @@
-import { InputSource, type InputAdapter, type Capabilities } from '../core/input-adapter'
-import { InputEventType, type InputEvent } from '../core/events'
-import { MidiInputAdapter } from '../core/midi-adapter'
-import { MicInputAdapter } from '../core/mic-adapter'
-import { VirtualInputAdapter } from '../core/virtual-adapter'
-import { perfClock, offsetClock, PausableClock, type Clock } from '../core/clock'
-import { Engine } from '../engine/engine'
-import type { Summary } from '../engine/scoring'
-import { Renderer } from '../render/renderer'
-import { leadInMs, expectedNotesAt } from '../render/timeline'
-import { Keyboard } from '../render/keyboard'
-import { noteForKeyPoint } from '../render/keyboard-layout'
-import { Staff } from '../render/staff'
-import { MelodyMode } from '../modes/melody-mode'
-import { ChordMode } from '../modes/chord-mode'
-import { ScaleMode, SCALES } from '../modes/scale-mode'
-import { SequenceMatcher, ECHO_PHRASES } from '../modes/echo-mode'
-import { MemoryGame, MEMORY_NOTES, PressResult as MemoryPressResult } from '../modes/memory-mode'
-import {
-  NoteFindGame,
-  NOTE_FIND_NOTES,
-  PressResult as NoteFindPressResult,
-} from '../modes/note-find-mode'
-import { scoreRhythm, beatTimes } from '../modes/rhythm'
-import type { Mode } from '../modes/mode'
-import { Synth } from '../audio/synth'
-import { Sampler } from '../audio/sampler'
 import { PIANO_SAMPLES } from '../audio/piano-map.generated'
+import { Sampler } from '../audio/sampler'
+import { Synth } from '../audio/synth'
 import { CURRICULUM, type Exercise } from '../content/curriculum'
-import { SONGS, type Song } from '../content/songs'
-import { STUDIES } from '../content/studies'
-import { SongMode, availableHands, HandSelection } from '../modes/song-mode'
 import {
-  parseMidi,
   chartMode,
   filterChartByHand,
-  MidiImportError,
   type ImportedSong,
+  MidiImportError,
+  parseMidi,
 } from '../content/midi-import'
-import { MetricsStore } from '../progress/metrics-store'
-import { buildMasteryMap, MasteryState, type MasteryEntry } from '../progress/mastery'
-import { renderProgressReport } from '../progress/progress-view'
-import { buildProgressReport } from '../progress/progress-summary'
-import { PATH, PATH_LESSONS, LessonKind, type PathLesson } from '../content/path'
-import { buildPathProgress, lessonNeedsPolyphony, PathLessonState } from '../progress/path-progress'
+import { LessonKind, PATH, PATH_LESSONS, type PathLesson } from '../content/path'
+import { SONGS, type Song } from '../content/songs'
+import { STUDIES } from '../content/studies'
+import { type Clock, offsetClock, PausableClock, perfClock } from '../core/clock'
+import { type InputEvent, InputEventType } from '../core/events'
+import { type Capabilities, type InputAdapter, InputSource } from '../core/input-adapter'
+import { MicInputAdapter } from '../core/mic-adapter'
+import { MidiInputAdapter } from '../core/midi-adapter'
+import { VirtualInputAdapter } from '../core/virtual-adapter'
+import { Engine } from '../engine/engine'
+import type { Summary } from '../engine/scoring'
+import { createI18n, Locale, type MessageKey, resolveLocale } from '../i18n'
+import { ChordMode } from '../modes/chord-mode'
 import { CompositionRecorder, type RecordedNote } from '../modes/composition-recorder'
-import { CompositionStore, compositionChart, type Composition } from '../progress/composition-store'
-import { resolveLocale, createI18n, Locale, type MessageKey } from '../i18n'
+import { ECHO_PHRASES, SequenceMatcher } from '../modes/echo-mode'
+import { MelodyMode } from '../modes/melody-mode'
+import { MEMORY_NOTES, MemoryGame, PressResult as MemoryPressResult } from '../modes/memory-mode'
+import type { Mode } from '../modes/mode'
+import {
+  NOTE_FIND_NOTES,
+  NoteFindGame,
+  PressResult as NoteFindPressResult,
+} from '../modes/note-find-mode'
+import { beatTimes, scoreRhythm } from '../modes/rhythm'
+import { SCALES, ScaleMode } from '../modes/scale-mode'
+import { availableHands, HandSelection, SongMode } from '../modes/song-mode'
+import { type Composition, CompositionStore, compositionChart } from '../progress/composition-store'
+import { buildMasteryMap, type MasteryEntry, MasteryState } from '../progress/mastery'
+import { MetricsStore } from '../progress/metrics-store'
+import { buildPathProgress, lessonNeedsPolyphony, PathLessonState } from '../progress/path-progress'
+import { buildProgressReport } from '../progress/progress-summary'
+import { renderProgressReport } from '../progress/progress-view'
+import { Keyboard } from '../render/keyboard'
+import { noteForKeyPoint } from '../render/keyboard-layout'
+import { Renderer } from '../render/renderer'
+import { Staff } from '../render/staff'
+import { expectedNotesAt, leadInMs } from '../render/timeline'
 
 /**
  * Module-level translator. Defaults to an English-only lookup so node tests

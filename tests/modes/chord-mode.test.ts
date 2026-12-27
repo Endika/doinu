@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { ChordMode } from '../../src/modes/chord-mode'
+import { describe, expect, it } from 'vitest'
 import { Hand } from '../../src/engine/chart'
+import { ChordMode } from '../../src/modes/chord-mode'
 
 describe('chord mode', () => {
   it('emits one co-timed target per note of each chord', () => {

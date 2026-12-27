@@ -1,9 +1,9 @@
-import type { InputAdapter } from '../core/input-adapter'
-import { InputEventType, type InputEvent } from '../core/events'
 import type { Clock } from '../core/clock'
+import { type InputEvent, InputEventType } from '../core/events'
+import type { InputAdapter } from '../core/input-adapter'
 import type { Chart, Target } from './chart'
 import { Matcher, MatchOutcome } from './matcher'
-import { Scorer, ScoreResult, type Summary } from './scoring'
+import { ScoreResult, Scorer, type Summary } from './scoring'
 
 export interface EngineOptions {
   windowMs: number

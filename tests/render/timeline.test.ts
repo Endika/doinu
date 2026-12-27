@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { leadInMs, expectedNotesAt } from '../../src/render/timeline'
+import { describe, expect, it } from 'vitest'
+import { expectedNotesAt, leadInMs } from '../../src/render/timeline'
 
 describe('leadInMs', () => {
   it('is the full-height fall time (hitLineY / pxPerMs)', () => {

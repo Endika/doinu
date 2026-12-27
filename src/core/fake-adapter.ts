@@ -1,5 +1,5 @@
-import { InputSource, type InputAdapter, type Capabilities } from './input-adapter'
 import type { InputEvent } from './events'
+import { type Capabilities, type InputAdapter, InputSource } from './input-adapter'
 export class FakeInputAdapter implements InputAdapter {
   capabilities: Capabilities = { polyphonic: true, source: InputSource.Fake }
   private cb: (e: InputEvent) => void = () => {}

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { STUDIES } from '../../src/content/studies'
 
 describe('generated studies', () => {

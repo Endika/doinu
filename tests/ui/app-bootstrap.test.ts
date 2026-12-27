@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest'
-import { selectAdapter, nextInputPref, pickCurrentExerciseId, waitEnabled } from '../../src/ui/app'
+import { describe, expect, it } from 'vitest'
 import { InputSource } from '../../src/core/input-adapter'
 import { MasteryState } from '../../src/progress/mastery'
+import { nextInputPref, pickCurrentExerciseId, selectAdapter, waitEnabled } from '../../src/ui/app'
+
 describe('adapter selection', () => {
   it('uses midi when web midi is available', () => {
     expect(selectAdapter({ hasWebMidi: true }).capabilities.source).toBe(InputSource.Midi)

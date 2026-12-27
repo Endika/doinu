@@ -1,6 +1,6 @@
-import { Hand, type Chart, type Target } from '../engine/chart'
-import type { Summary } from '../engine/scoring'
 import { autoFingers } from '../core/fingering'
+import { type Chart, Hand, type Target } from '../engine/chart'
+import type { Summary } from '../engine/scoring'
 import type { Mode, Verdict } from './mode'
 
 /** Semitone offsets of a one-octave major scale, ascending including the octave. */

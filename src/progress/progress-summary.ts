@@ -1,7 +1,7 @@
 import type { Exercise } from '../content/curriculum'
-import type { Session } from './metrics-store'
-import type { MasteryState } from './mastery'
 import type { MessageKey } from '../i18n'
+import type { MasteryState } from './mastery'
+import type { Session } from './metrics-store'
 
 export interface ExerciseReport {
   exerciseId: string

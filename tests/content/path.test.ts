@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { PATH, PATH_LESSONS, LessonKind } from '../../src/content/path'
+import { describe, expect, it } from 'vitest'
+import { LessonKind, PATH, PATH_LESSONS } from '../../src/content/path'
 
 describe('learning path content', () => {
   it('has all six units of the ladder', () => {

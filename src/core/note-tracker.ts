@@ -1,4 +1,4 @@
-import { InputEventType, type InputEvent } from './events'
+import { type InputEvent, InputEventType } from './events'
 
 /**
  * Turns a stream of per-frame pitch readings (a MIDI note or null for silence)

@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { buildPathProgress, isPassed, PathLessonState } from '../../src/progress/path-progress'
-import type { Session } from '../../src/progress/metrics-store'
+import { describe, expect, it } from 'vitest'
 import { LessonKind, type PathLesson } from '../../src/content/path'
+import type { Session } from '../../src/progress/metrics-store'
+import { buildPathProgress, isPassed, PathLessonState } from '../../src/progress/path-progress'
 
 function ses(accuracy: number, meanFindMs: number, timestamp: number): Session {
   return {

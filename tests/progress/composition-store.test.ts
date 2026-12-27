@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from 'vitest'
-import { CompositionStore, compositionChart } from '../../src/progress/composition-store'
+import { describe, expect, it, vi } from 'vitest'
 import type { RecordedNote } from '../../src/modes/composition-recorder'
+import { CompositionStore, compositionChart } from '../../src/progress/composition-store'
 
 class FakeStorage {
   private map = new Map<string, string>()

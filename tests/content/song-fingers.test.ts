@@ -1,9 +1,9 @@
-import { describe, it, expect } from 'vitest'
-import { SONGS } from '../../src/content/songs'
+import { describe, expect, it } from 'vitest'
 import { CURRICULUM } from '../../src/content/curriculum'
-import { SongMode, HandSelection } from '../../src/modes/song-mode'
+import { SONGS } from '../../src/content/songs'
 import { MelodyMode } from '../../src/modes/melody-mode'
-import { ScaleMode, SCALES } from '../../src/modes/scale-mode'
+import { SCALES, ScaleMode } from '../../src/modes/scale-mode'
+import { HandSelection, SongMode } from '../../src/modes/song-mode'
 
 const _ = undefined
 

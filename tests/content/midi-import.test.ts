@@ -1,11 +1,11 @@
-import { describe, it, expect } from 'vitest'
 import { Midi } from '@tonejs/midi'
+import { describe, expect, it } from 'vitest'
 import {
-  parseMidi,
-  filterChartByHand,
   chartMode,
-  MidiImportError,
+  filterChartByHand,
   MAX_MIDI_BYTES,
+  MidiImportError,
+  parseMidi,
 } from '../../src/content/midi-import'
 import { Hand } from '../../src/engine/chart'
 import { HandSelection } from '../../src/modes/song-mode'

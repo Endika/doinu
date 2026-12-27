@@ -1,5 +1,5 @@
 import type { MessageKey } from '../i18n'
-import { formatReportRow, type ExerciseReport } from './progress-summary'
+import { type ExerciseReport, formatReportRow } from './progress-summary'
 
 // Render the report rows into a container element as readable text.
 // Does nothing for a null element.

@@ -1,4 +1,4 @@
-import { InputEventType, type InputEvent } from '../core/events'
+import { type InputEvent, InputEventType } from '../core/events'
 import type { Chart, Target } from './chart'
 
 enum Status {

@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest'
-import { Matcher, MatchOutcome } from '../../src/engine/matcher'
-import { Hand, type Chart } from '../../src/engine/chart'
+import { describe, expect, it } from 'vitest'
 import { InputEventType } from '../../src/core/events'
+import { type Chart, Hand } from '../../src/engine/chart'
+import { Matcher, MatchOutcome } from '../../src/engine/matcher'
+
 const chart: Chart = {
   bpm: 60,
   targets: [

@@ -1,8 +1,8 @@
 import { Midi } from '@tonejs/midi'
-import { Hand, type Chart, type Target } from '../engine/chart'
-import { HandSelection } from '../modes/song-mode'
-import type { Mode, Verdict } from '../modes/mode'
+import { type Chart, Hand, type Target } from '../engine/chart'
 import type { Summary } from '../engine/scoring'
+import type { Mode, Verdict } from '../modes/mode'
+import { HandSelection } from '../modes/song-mode'
 
 export interface ImportedSong {
   title: string

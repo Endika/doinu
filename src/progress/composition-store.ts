@@ -2,7 +2,7 @@ import { uuidv7 } from 'uuidv7'
 import type { Chart, Target } from '../engine/chart'
 import { Hand } from '../engine/chart'
 import type { RecordedNote } from '../modes/composition-recorder'
-import { readArray, writeArray, type KeyValueStorage } from './array-storage'
+import { type KeyValueStorage, readArray, writeArray } from './array-storage'
 
 /** A saved, named melody the learner composed. */
 export interface Composition {
