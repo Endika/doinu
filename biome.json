@@ -51,7 +51,6 @@
       "preset": "recommended",
       "style": {
         "noNonNullAssertion": "off",
-        "noDescendingSpecificity": "off",
         "useTemplate": "off"
       },
       "suspicious": {
@@ -62,22 +61,12 @@
             "allow": ["warn", "error"]
           }
         },
-        "noConfusingVoidType": "off",
-        "noAssignInExpressions": "off",
         "useIterableCallbackReturn": {
           "level": "error",
           "options": {
             "checkForEach": false
           }
         }
-      },
-      "complexity": {
-        "useLiteralKeys": "off",
-        "useOptionalChain": "off",
-        "noImportantStyles": "off"
-      },
-      "correctness": {
-        "noVoidTypeReturn": "off"
       }
     }
   },
