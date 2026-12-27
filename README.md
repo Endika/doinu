@@ -61,7 +61,7 @@ Web Audio. Tested with **vitest**.
 ```bash
 npm install
 npm run dev        # local dev server
-npm run lint       # eslint (src + tests)
+npm run lint       # biome (lint + format)
 npm run type:check # tsc --noEmit (src + tests)
 npm run test:run   # vitest run
 npm run build      # production build (dist/)

@@ -6,9 +6,9 @@ function isErrorMessage(path) {
   const parent = path.parentPath
   return Boolean(
     parent?.isNewExpression() &&
-    parent.node.callee.type === 'Identifier' &&
-    /Error$/.test(parent.node.callee.name) &&
-    parent.node.arguments.includes(path.node),
+      parent.node.callee.type === 'Identifier' &&
+      /Error$/.test(parent.node.callee.name) &&
+      parent.node.arguments.includes(path.node),
   )
 }
 
