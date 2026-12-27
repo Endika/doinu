@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "vitest",
+  "tsconfigFile": "",
   "plugins": ["@stryker-mutator/vitest-runner", "./stryker/noise-ignorer.mjs"],
   "ignorers": ["noise"],
   "ignoreStatic": true,

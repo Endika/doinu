@@ -10,11 +10,11 @@
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
     "type:check": "tsc --noEmit",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "lint": "eslint . --max-warnings 0",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome check --error-on-warnings .",
     "knip": "knip",
-    "lint:fix": "eslint . --fix",
+    "lint:fix": "biome check --write .",
     "prepare": "husky"
   },
   "dependencies": {
@@ -22,24 +22,19 @@
     "uuidv7": "^1.0.2"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.17.0",
-    "globals": "^17.15.0",
     "husky": "^9.1.7",
     "knip": "^6.57.0",
-    "prettier": "^3.10.3",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0",
+    "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.1"
   },
   "overrides": {
-    "minimatch": "^11.0.1",
     "workbox-build": {
       "glob": "^14.0.6"
     }
