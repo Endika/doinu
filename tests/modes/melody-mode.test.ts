@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest'
-import { MelodyMode } from '../../src/modes/melody-mode'
+import { describe, expect, it } from 'vitest'
 import { CURRICULUM } from '../../src/content/curriculum'
 import { Hand } from '../../src/engine/chart'
+import { MelodyMode } from '../../src/modes/melody-mode'
+
 describe('melody mode', () => {
   it('builds a playable chart from a curriculum exercise', () => {
     const ex = CURRICULUM.find((e) => e.id === 'twinkle-1')!

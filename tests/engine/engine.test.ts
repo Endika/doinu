@@ -1,9 +1,10 @@
-import { describe, it, expect, vi } from 'vitest'
-import { Engine } from '../../src/engine/engine'
-import { FakeInputAdapter } from '../../src/core/fake-adapter'
+import { describe, expect, it, vi } from 'vitest'
 import { ManualClock } from '../../src/core/clock'
-import { Hand } from '../../src/engine/chart'
 import { InputEventType } from '../../src/core/events'
+import { FakeInputAdapter } from '../../src/core/fake-adapter'
+import { Hand } from '../../src/engine/chart'
+import { Engine } from '../../src/engine/engine'
+
 const chart = {
   bpm: 60,
   targets: [

@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { ManualClock, PausableClock, offsetClock } from '../../src/core/clock'
+import { describe, expect, it } from 'vitest'
+import { ManualClock, offsetClock, PausableClock } from '../../src/core/clock'
 
 function started(baseAt = 100) {
   const base = new ManualClock()

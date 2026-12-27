@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { FakeInputAdapter } from '../../src/core/fake-adapter'
+import { describe, expect, it } from 'vitest'
 import { InputEventType } from '../../src/core/events'
+import { FakeInputAdapter } from '../../src/core/fake-adapter'
+
 describe('fake adapter', () => {
   it('emits scripted events to a listener in order', () => {
     const got: number[] = []

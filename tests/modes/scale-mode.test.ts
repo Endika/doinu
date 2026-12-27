@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { ScaleMode, MAJOR_STEPS, SCALES } from '../../src/modes/scale-mode'
+import { describe, expect, it } from 'vitest'
 import { Hand } from '../../src/engine/chart'
+import { MAJOR_STEPS, SCALES, ScaleMode } from '../../src/modes/scale-mode'
 
 describe('scale mode', () => {
   it('builds an ascending C major scale chart', () => {

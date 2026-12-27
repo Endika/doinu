@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { MemoryGame, MEMORY_NOTES, PressResult } from '../../src/modes/memory-mode'
+import { describe, expect, it } from 'vitest'
+import { MEMORY_NOTES, MemoryGame, PressResult } from '../../src/modes/memory-mode'
 
 describe('MemoryGame', () => {
   it('grows the sequence and tracks the longest completed run', () => {

@@ -1,5 +1,5 @@
-import type { Session } from './metrics-store'
 import type { Exercise } from '../content/curriculum'
+import type { Session } from './metrics-store'
 
 export enum MasteryState {
   Locked = 'locked',

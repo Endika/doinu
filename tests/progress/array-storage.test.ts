@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { readArray, writeArray } from '../../src/progress/array-storage'
 import { FakeStorage } from '../helpers/fake-storage'
 

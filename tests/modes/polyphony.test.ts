@@ -1,8 +1,8 @@
-import { describe, it, expect } from 'vitest'
-import { availableHands, HandSelection } from '../../src/modes/song-mode'
-import { lessonNeedsPolyphony } from '../../src/progress/path-progress'
+import { describe, expect, it } from 'vitest'
 import { LessonKind, type PathLesson } from '../../src/content/path'
 import type { Song } from '../../src/content/songs'
+import { availableHands, HandSelection } from '../../src/modes/song-mode'
+import { lessonNeedsPolyphony } from '../../src/progress/path-progress'
 
 const rightOnly: Song = { id: 'r', title: 'R', bpm: 100, right: [{ midi: 60, dur: 1 }] }
 const twoHand: Song = { ...rightOnly, id: 't', left: [{ midi: 48, startBeat: 0, dur: 1 }] }

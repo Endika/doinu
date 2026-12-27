@@ -1,7 +1,7 @@
-import { Hand, type Chart, type Target } from '../engine/chart'
+import { autoFingers } from '../core/fingering'
+import { type Chart, Hand, type Target } from '../engine/chart'
 import type { Summary } from '../engine/scoring'
 import type { Mode, Verdict } from './mode'
-import { autoFingers } from '../core/fingering'
 
 /**
  * A chord exercise: the learner plays each chord's notes TOGETHER, one chord per

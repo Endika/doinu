@@ -1,7 +1,7 @@
-import { Hand, type Chart, type Target } from '../engine/chart'
-import type { Summary } from '../engine/scoring'
 import type { Exercise } from '../content/curriculum'
 import { autoFingers } from '../core/fingering'
+import { type Chart, Hand, type Target } from '../engine/chart'
+import type { Summary } from '../engine/scoring'
 import type { Mode, Verdict } from './mode'
 
 // A single-hand melody: the learner plays a sequence of notes as the bars fall.

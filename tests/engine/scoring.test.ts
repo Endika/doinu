@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { Scorer, ScoreResult } from '../../src/engine/scoring'
+import { describe, expect, it } from 'vitest'
+import { ScoreResult, Scorer } from '../../src/engine/scoring'
+
 describe('scoring', () => {
   it('computes accuracy and mean timing deviation from results', () => {
     const s = new Scorer()

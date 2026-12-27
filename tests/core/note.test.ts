@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { noteFromMidi } from '../../src/core/note'
+
 describe('note model', () => {
   it('maps middle C (60) to pitch class 0 and its color', () => {
     const n = noteFromMidi(60)

@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { type InputEvent, InputEventType } from '../../src/core/events'
 import { CompositionRecorder } from '../../src/modes/composition-recorder'
-import { InputEventType, type InputEvent } from '../../src/core/events'
 
 const on = (note: number, time: number): InputEvent => ({ note, time, type: InputEventType.On })
 const off = (note: number, time: number): InputEvent => ({ note, time, type: InputEventType.Off })

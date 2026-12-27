@@ -1,9 +1,9 @@
-import type { InputAdapter, Capabilities } from './input-adapter'
-import { InputSource } from './input-adapter'
 import type { InputEvent } from './events'
-import { analyzeFrame } from './pitch-detect'
+import type { Capabilities, InputAdapter } from './input-adapter'
+import { InputSource } from './input-adapter'
 import { NoteTracker } from './note-tracker'
 import { OnsetDetector } from './onset'
+import { analyzeFrame } from './pitch-detect'
 
 const GATE_KEY = 'doinu.micGate'
 const DEFAULT_GATE = 0.01

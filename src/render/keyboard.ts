@@ -1,12 +1,12 @@
 import { noteFromMidi } from '../core/note'
 import { colorForPitchClass } from './colors'
-import { keyFeedback, type KeyFeedback } from './key-feedback'
+import { type KeyFeedback, keyFeedback } from './key-feedback'
 import {
+  drawnKeys,
   KEYBOARD_HIGH,
   KEYBOARD_LOW,
-  drawnKeys,
-  midiRange,
   type KeyBounds,
+  midiRange,
 } from './keyboard-layout'
 
 export interface KeyboardConfig {

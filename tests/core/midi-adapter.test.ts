@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { InputSource } from '../../src/core/input-adapter'
 import { MidiInputAdapter } from '../../src/core/midi-adapter'
 import { FakeMidiAccess } from '../helpers/fake-midi'
+
 describe('midi adapter', () => {
   it('normalizes 0x90/0x80 messages into on/off events', async () => {
     const access = new FakeMidiAccess()

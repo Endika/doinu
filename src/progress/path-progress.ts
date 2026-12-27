@@ -1,6 +1,6 @@
-import type { Session } from './metrics-store'
-import { isMastered } from './mastery'
 import { LessonKind, type PathLesson } from '../content/path'
+import { isMastered } from './mastery'
+import type { Session } from './metrics-store'
 
 /** True if a lesson needs more than one note at once (chords, two hands) — so a
  * monophonic input (the mic) cannot play it. */

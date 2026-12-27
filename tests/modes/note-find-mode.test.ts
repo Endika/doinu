@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest'
-import { NoteFindGame, NOTE_FIND_NOTES, PressResult } from '../../src/modes/note-find-mode'
+import { describe, expect, it, vi } from 'vitest'
+import { NOTE_FIND_NOTES, NoteFindGame, PressResult } from '../../src/modes/note-find-mode'
 
 describe('NoteFindGame', () => {
   it('advances on a correct press and tracks accuracy', () => {

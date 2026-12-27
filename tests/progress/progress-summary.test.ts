@@ -1,12 +1,12 @@
-import { describe, it, expect } from 'vitest'
-import {
-  buildProgressReport,
-  formatReportRow,
-  type ExerciseReport,
-} from '../../src/progress/progress-summary'
-import type { Session } from '../../src/progress/metrics-store'
+import { describe, expect, it } from 'vitest'
 import type { Exercise } from '../../src/content/curriculum'
 import { MasteryState } from '../../src/progress/mastery'
+import type { Session } from '../../src/progress/metrics-store'
+import {
+  buildProgressReport,
+  type ExerciseReport,
+  formatReportRow,
+} from '../../src/progress/progress-summary'
 
 const exercise = (id: string, title: string): Exercise => ({
   id,

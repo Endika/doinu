@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { SongMode, songHands, HandSelection } from '../../src/modes/song-mode'
-import { Hand } from '../../src/engine/chart'
+import { describe, expect, it } from 'vitest'
 import { SONGS, type Song } from '../../src/content/songs'
+import { Hand } from '../../src/engine/chart'
+import { HandSelection, SongMode, songHands } from '../../src/modes/song-mode'
 
 const twinkle = SONGS.find((s) => s.id === 'twinkle')!
 const mary = SONGS.find((s) => s.id === 'mary')!

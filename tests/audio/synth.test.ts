@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { Synth, midiToFreq } from '../../src/audio/synth'
+import { describe, expect, it } from 'vitest'
+import { midiToFreq, Synth } from '../../src/audio/synth'
 
 describe('midiToFreq', () => {
   it('maps A4 (69) to 440 Hz', () => {

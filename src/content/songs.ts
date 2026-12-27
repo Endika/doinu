@@ -6,7 +6,7 @@
 //
 // Pitch reference: middle C = 60. C major unless noted.
 
-import { C4, D4, E4, F4, G4, A4, B4, Bb4, C5, A3, B3, Ds4, Gs4, G3 } from '../core/pitch'
+import { A3, A4, B3, B4, Bb4, C4, C5, D4, Ds4, E4, F4, G3, G4, Gs4 } from '../core/pitch'
 
 /** A right-hand melody note: pitch + duration in beats (sequential). */
 export interface MelodyNote {

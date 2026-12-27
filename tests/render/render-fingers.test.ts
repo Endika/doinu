@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { Renderer } from '../../src/render/renderer'
+import { describe, expect, it } from 'vitest'
 import { Hand, type Target } from '../../src/engine/chart'
+import { Renderer } from '../../src/render/renderer'
 
 interface Stub {
   ctx: CanvasRenderingContext2D

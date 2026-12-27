@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { SequenceMatcher, ECHO_PHRASES, PressResult } from '../../src/modes/echo-mode'
+import { describe, expect, it } from 'vitest'
+import { ECHO_PHRASES, PressResult, SequenceMatcher } from '../../src/modes/echo-mode'
 
 describe('SequenceMatcher', () => {
   it('counts wrong presses without advancing and lowers accuracy', () => {

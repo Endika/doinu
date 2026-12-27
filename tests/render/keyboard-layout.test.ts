@@ -1,8 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
+  drawnKeys,
   KEYBOARD_HIGH,
   KEYBOARD_LOW,
-  drawnKeys,
   keyBounds,
   keyRect,
   midiRange,

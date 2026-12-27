@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { isMastered, buildMasteryMap } from '../../src/progress/mastery'
-import type { Session } from '../../src/progress/metrics-store'
+import { describe, expect, it } from 'vitest'
 import type { Exercise } from '../../src/content/curriculum'
+import { buildMasteryMap, isMastered } from '../../src/progress/mastery'
+import type { Session } from '../../src/progress/metrics-store'
 
 function ses(accuracy: number, meanFindMs: number, timestamp: number): Session {
   return {

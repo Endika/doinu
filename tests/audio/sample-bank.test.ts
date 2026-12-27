@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { SampleBank, voiceGain } from '../../src/audio/sample-bank'
 
 function fakeBuffer(channels: number[][]): AudioBuffer {

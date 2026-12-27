@@ -1,5 +1,5 @@
-import { InputSource, type InputAdapter, type Capabilities } from './input-adapter'
-import { InputEventType, type InputEvent } from './events'
+import { type InputEvent, InputEventType } from './events'
+import { type Capabilities, type InputAdapter, InputSource } from './input-adapter'
 
 // Real input path for Fase 1: a physical MIDI keyboard via the Web MIDI API.
 // `requestAccess` is injected so the adapter is testable without a browser.

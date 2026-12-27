@@ -1,4 +1,4 @@
-import { InputEventType, type InputEvent } from '../core/events'
+import { type InputEvent, InputEventType } from '../core/events'
 
 /** A note captured while recording: pitch + real start/duration (ms, song-relative). */
 export interface RecordedNote {

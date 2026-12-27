@@ -1,6 +1,6 @@
-import { InputSource, type Capabilities, type InputAdapter } from './input-adapter'
 import type { InputEvent } from './events'
-import { PointerNotes, toInputEvent, type NoteChange } from './pointer-to-note'
+import { type Capabilities, type InputAdapter, InputSource } from './input-adapter'
+import { type NoteChange, PointerNotes, toInputEvent } from './pointer-to-note'
 
 /**
  * The tappable on-screen keyboard.

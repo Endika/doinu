@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { autoFingers, leftHandFingers, mirrorFingers, isWhiteMidi } from '../../src/core/fingering'
+import { describe, expect, it } from 'vitest'
+import { autoFingers, isWhiteMidi, leftHandFingers, mirrorFingers } from '../../src/core/fingering'
 
 const C4 = 60,
   D4 = 62,

@@ -1,15 +1,15 @@
-import type { FrameState } from '../engine/engine'
-import type { Target } from '../engine/chart'
 import { noteFromMidi } from '../core/note'
+import type { Target } from '../engine/chart'
+import type { FrameState } from '../engine/engine'
 import { colorForPitchClass } from './colors'
 import {
   barCornerRadius,
   barHeight,
   barRect,
   fingerPlacement,
+  type GeometryConfig,
   isBarVisible,
   noteY,
-  type GeometryConfig,
 } from './falling-notes'
 
 export class Renderer {

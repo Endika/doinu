@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { chord, scale, C4, G4, MINOR_TRIAD } from '../../src/core/pitch'
+import { describe, expect, it } from 'vitest'
+import { C4, chord, G4, MINOR_TRIAD, scale } from '../../src/core/pitch'
 
 describe('pitch builders', () => {
   it('builds other chord qualities from an interval recipe', () => {
