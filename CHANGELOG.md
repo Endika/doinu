@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.3](https://github.com/Endika/doinu/compare/v0.20.2...v0.20.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump dev dependencies to clear security advisories ([7f324d4](https://github.com/Endika/doinu/commit/7f324d411c6445cf8d3b50f21fa1fba7bdb040d7))
+
 ## [0.20.2](https://github.com/Endika/doinu/compare/v0.20.1...v0.20.2) (2026-12-01)
 
 
